@@ -295,7 +295,7 @@
       <h3 style="margin-top:0;">录入韩语单词</h3>
       <label>韩文单词 *</label>
       <input type="text" id="inKorean" placeholder="例如：감사합니다" oninput="autoFillRom()" />
-      <label>罗马音 / 发音提示（自动生成，可手动修改）</label>
+      <label>罗马音 / 发音提示（自动按音变规则生成，可手动修改）</label>
       <input type="text" id="inRom" placeholder="输入韩文后自动生成" />
       <label>意思 *</label>
       <input type="text" id="inMeaning" placeholder="用中文、日语或任何语言填写释义" />
@@ -373,7 +373,7 @@
     <input type="hidden" id="editId" />
     <label>韩文单词 *</label>
     <input type="text" id="editKorean" oninput="autoFillEditRom()" />
-    <label>罗马音 / 发音提示</label>
+    <label>罗马音 / 发音提示（自动按音变规则生成，可手动修改）</label>
     <input type="text" id="editRom" />
     <label>意思 *</label>
     <input type="text" id="editMeaning" />
@@ -405,7 +405,7 @@
   const STORAGE_KEY = 'hangul_cards_v1';
   const CLOUD_URL_KEY = 'hangul_cloud_url';
   const REVIEW_POS_KEY = 'hangul_review_pos_v1';
-  const TIME_ZONE = 'Europe/Paris'; // 巴黎时区（当前冬令时 CET UTC+1，夏令时会自动切换）
+  const TIME_ZONE = 'Europe/Paris';
   const POS_LIST = ['名词', '动词', '形容词', '副词', '短语/问候', '其他'];
 
   function getParisTimeStr() {
@@ -435,26 +435,93 @@
     }, 250);
   }
 
-  // ===== 韩文自动转罗马音 =====
-  const CHO = ['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
+  // ===== 韩文自动转罗马音（含常见音变规则：连音/鼻音化/送气化/ㅎ弱化/收音代表音） =====
+  const CHO_INIT = ['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
   const JUNG = ['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
-  const JONG = ['','k','k','k','n','n','n','t','l','l','l','l','l','l','l','l','m','p','p','t','t','ng','t','t','k','t','p','t'];
+  const JONG_CHAR = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  const JONG_ROM = {
+    '':'', 'ㄱ':'k', 'ㄲ':'k', 'ㄳ':'k', 'ㄴ':'n', 'ㄵ':'n', 'ㄶ':'n',
+    'ㄷ':'t', 'ㄹ':'l', 'ㄺ':'k', 'ㄻ':'m', 'ㄼ':'l', 'ㄽ':'l', 'ㄾ':'l', 'ㄿ':'p', 'ㅀ':'l',
+    'ㅁ':'m', 'ㅂ':'p', 'ㅄ':'p', 'ㅅ':'t', 'ㅆ':'t', 'ㅇ':'ng', 'ㅈ':'t', 'ㅊ':'t', 'ㅋ':'k', 'ㅌ':'t', 'ㅍ':'p', 'ㅎ':'t'
+  };
 
   function hangulToRom(str) {
-    let out = '';
-    for (let ch of str) {
+    // 1. 拆解成音节对象
+    const items = [];
+    for (const ch of str) {
       const code = ch.charCodeAt(0);
       if (code >= 0xAC00 && code <= 0xD7A3) {
         const s = code - 0xAC00;
-        const cho = Math.floor(s / 588);
-        const jung = Math.floor((s % 588) / 28);
-        const jong = s % 28;
-        out += CHO[cho] + JUNG[jung] + JONG[jong];
+        items.push({
+          type: 'hangul',
+          cho: Math.floor(s / 588),
+          jung: Math.floor((s % 588) / 28),
+          jong: JONG_CHAR[s % 28]
+        });
       } else {
-        out += ch;
+        items.push({ type: 'other', char: ch });
       }
     }
-    return out;
+
+    // 2. 应用常用韩语音变规则
+    for (let i = 0; i < items.length - 1; i++) {
+      const cur = items[i];
+      const next = items[i + 1];
+      if (cur.type !== 'hangul' || next.type !== 'hangul') continue;
+
+      const cJ = cur.jong;
+      const nCho = next.cho; // 0:ㄱ 2:ㄴ 3:ㄷ 6:ㅁ 7:ㅂ 9:ㅅ 11:ㅇ 12:ㅈ 18:ㅎ
+
+      // (a) ㅎ 弱化/脱落（连音到 ㅇ）
+      if (cJ === 'ㅎ' && nCho === 11) {
+        cur.jong = '';
+        continue;
+      }
+      // (b) ㅎ + ㄱ/ㄷ/ㅈ 送气化
+      if (cJ === 'ㅎ' && (nCho === 0 || nCho === 3 || nCho === 12)) {
+        cur.jong = '';
+        next.cho = nCho === 0 ? 15 : nCho === 3 ? 16 : 14; // ㅋ/ㅌ/ㅊ
+        continue;
+      }
+      // (c) ㄱ/ㄷ/ㅂ + ㅎ 送气化
+      if ((cJ === 'ㄱ' || cJ === 'ㄷ' || cJ === 'ㅂ') && nCho === 18) {
+        cur.jong = '';
+        next.cho = cJ === 'ㄱ' ? 15 : cJ === 'ㄷ' ? 16 : 17; // ㅋ/ㅌ/ㅍ
+        continue;
+      }
+      // (d) 鼻音化：收音 ㄱ/ㄲ/ㅋ + ㄴ/ㅁ -> ㅇ
+      if ((cJ === 'ㄱ' || cJ === 'ㄲ' || cJ === 'ㅋ') && (nCho === 2 || nCho === 6)) {
+        cur.jong = 'ㅇ';
+        continue;
+      }
+      // (e) 鼻音化：收音 ㄷ/ㅅ/ㅆ/ㅈ/ㅊ/ㅌ + ㄴ/ㅁ -> ㄴ
+      if (['ㄷ','ㅅ','ㅆ','ㅈ','ㅊ','ㅌ'].includes(cJ) && (nCho === 2 || nCho === 6)) {
+        cur.jong = 'ㄴ';
+        continue;
+      }
+      // (f) 鼻音化：收音 ㅂ/ㅍ + ㄴ/ㅁ -> ㅁ
+      if ((cJ === 'ㅂ' || cJ === 'ㅍ') && (nCho === 2 || nCho === 6)) {
+        cur.jong = 'ㅁ';
+        continue;
+      }
+      // (g) 连音化：普通收音（非 ㅇ）+ ㅇ
+      if (cJ && cJ !== 'ㅇ' && nCho === 11) {
+        const liaisonMap = {
+          'ㄱ': 0, 'ㄲ': 1, 'ㄴ': 2, 'ㄷ': 3, 'ㄹ': 5, 'ㅁ': 6,
+          'ㅂ': 7, 'ㅅ': 9, 'ㅆ': 10, 'ㅈ': 12, 'ㅊ': 14, 'ㅋ': 15, 'ㅌ': 16, 'ㅍ': 17
+        };
+        if (liaisonMap[cJ] !== undefined) {
+          cur.jong = '';
+          next.cho = liaisonMap[cJ];
+        }
+      }
+    }
+
+    // 3. 拼成罗马音
+    return items.map(it => {
+      if (it.type !== 'hangul') return it.char;
+      return CHO_INIT[it.cho] + JUNG[it.jung] + (JONG_ROM[it.jong] || '');
+    }).join('');
   }
 
   function autoFillRom() {
@@ -467,7 +534,7 @@
     document.getElementById('editRom').value = val ? hangulToRom(val) : '';
   }
 
-  // ===== 熟练度与间隔计算（按钮提示与实际写入完全一致） =====
+  // ===== 熟练度与间隔计算 =====
   function calcNextInterval(w, q) {
     const reps = w.reps || 0;
     const iv = w.interval || 0;
@@ -603,7 +670,6 @@
     card.style.transform = '';
     document.getElementById('rateButtons').style.visibility = 'hidden';
 
-    // 动态更新评分按钮上的间隔天数提示
     for (let q = 0; q < 4; q++) {
       document.getElementById(`iv${q}`).textContent = calcNextInterval(currentWord, q).label;
     }
@@ -615,7 +681,6 @@
     document.getElementById('backRom').textContent = currentWord.rom || '';
     document.getElementById('backMeaning').textContent = currentWord.meaning;
 
-    // 有例句才显示，没有就完全隐藏
     const exampleEl = document.getElementById('backExample');
     const exampleText = (currentWord.example || '').trim();
     if (exampleText) {
@@ -636,11 +701,26 @@
     document.getElementById('rateButtons').style.visibility = isFlipped ? 'visible' : 'hidden';
   }
 
+  // ===== 优先挑选高质量韩语语音包（Enhanced / Premium / Sora / Yuna） =====
+  function pickBestKoreanVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices().filter(v => (v.lang || '').toLowerCase().startsWith('ko'));
+    if (!voices.length) return null;
+    return (
+      voices.find(v => /premium|enhanced/i.test(v.name) && /sora|yuna/i.test(v.name)) ||
+      voices.find(v => /premium|enhanced/i.test(v.name)) ||
+      voices.find(v => /sora|yuna/i.test(v.name)) ||
+      voices[0]
+    );
+  }
+
   function speak(text) {
     if (!('speechSynthesis' in window)) return alert('当前浏览器不支持语音朗读');
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ko-KR';
+    const bestVoice = pickBestKoreanVoice();
+    if (bestVoice) u.voice = bestVoice;
     u.rate = 1.0;
 
     const icons = [document.getElementById('soundIconFront'), document.getElementById('soundIconBack')];
