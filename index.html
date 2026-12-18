@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>韩语记忆卡 HangulCard</title>
   <style>
     :root {
@@ -159,6 +162,7 @@
 <header>
   <h1>🇰🇷 韩语记忆卡</h1>
   <div style="display:flex; gap:6px;">
+    <button class="icon-btn" id="refreshBtn" title="强制刷新获取最新版" onclick="forceRefresh()">🔄</button>
     <button class="icon-btn" id="themeBtn">🌙</button>
   </div>
 </header>
@@ -330,6 +334,13 @@
     { id: '2', korean: '감사합니다', rom: 'gamsahamnida', meaning: '谢谢', pos: '短语/问候', example: '도와주셔서 감사합니다.', reps: 0, interval: 0, ease: 2.5, nextReview: 0 },
     { id: '3', korean: '물', rom: 'mul', meaning: '水', pos: '名词', example: '물 한 잔 주세요.', reps: 0, interval: 0, ease: 2.5, nextReview: 0 }
   ];
+
+  // ===== 强制刷新获取最新网页代码（保留本地数据） =====
+  function forceRefresh() {
+    const url = new URL(window.location.href);
+    url.searchParams.set('t', Date.now());
+    window.location.replace(url.toString());
+  }
 
   // ===== 韩文自动转罗马音 =====
   const CHO = ['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
