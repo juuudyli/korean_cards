@@ -105,12 +105,15 @@
     .card-back { transform: rotateY(180deg); }
     .badge {
       font-size: 12px; padding: 4px 10px; border-radius: 999px;
-      background: var(--primary-light); color: var(--primary); margin-bottom: 14px; font-weight: 600;
+      background: var(--primary-light); color: var(--primary); margin-bottom: 12px; font-weight: 600;
     }
     .word-kr { font-size: 44px; font-weight: 700; margin: 6px 0; letter-spacing: 1px; }
-    .word-rom { font-size: 15px; color: var(--muted); margin-bottom: 10px; }
-    .word-meaning { font-size: 24px; font-weight: 600; margin: 6px 0 14px; }
-    .example-box { font-size: 14px; color: var(--muted); background: var(--bg); padding: 10px 14px; border-radius: 12px; width: 100%; }
+    .word-rom { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+    .word-meaning { font-size: 34px; font-weight: 700; margin: 4px 0 12px; line-height: 1.25; }
+    .example-box {
+      font-size: 14px; color: var(--muted); background: var(--bg);
+      padding: 10px 14px; border-radius: 12px; width: 100%; margin-top: 6px;
+    }
     .sound-pulse {
       margin-top: 14px; font-size: 22px; opacity: 0.45;
       transition: transform 0.2s, opacity 0.2s;
@@ -258,11 +261,11 @@
           </div>
           <div class="card-face card-back">
             <span class="badge" id="backPos">词性</span>
-            <div class="word-kr" id="backWord" style="font-size:32px;">안녕하세요</div>
-            <span class="sound-pulse" id="soundIconBack" style="margin: 2px 0 8px; font-size:18px;">🔊</span>
+            <div class="word-kr" id="backWord" style="font-size:28px; margin:2px 0;">안녕하세요</div>
+            <span class="sound-pulse" id="soundIconBack" style="margin: 2px 0 6px; font-size:18px;">🔊</span>
             <div class="word-rom" id="backRom">annyeonghaseyo</div>
             <div class="word-meaning" id="backMeaning">你好</div>
-            <div class="example-box" id="backExample">例句</div>
+            <div class="example-box" id="backExample" style="display:none;"></div>
           </div>
         </div>
       </div>
@@ -587,7 +590,17 @@
     document.getElementById('backWord').textContent = currentWord.korean;
     document.getElementById('backRom').textContent = currentWord.rom || '';
     document.getElementById('backMeaning').textContent = currentWord.meaning;
-    document.getElementById('backExample').textContent = currentWord.example || '（暂无例句）';
+
+    // 有例句才显示，没有就完全隐藏
+    const exampleEl = document.getElementById('backExample');
+    const exampleText = (currentWord.example || '').trim();
+    if (exampleText) {
+      exampleEl.textContent = exampleText;
+      exampleEl.style.display = 'block';
+    } else {
+      exampleEl.textContent = '';
+      exampleEl.style.display = 'none';
+    }
   }
 
   function flipCard(forceState) {
