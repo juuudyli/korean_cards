@@ -343,13 +343,17 @@
 
       <h3 style="margin:0 0 6px;">Gemini 语音设置（仅存本地）</h3>
       <p style="font-size:12px; color:var(--muted); margin:0 0 8px;">
-        填入 Google AI Studio 免费申请的 Gemini API Key 后，点卡片将优先用 Gemini（韩语浊化、连音更自然）播报发音。Key 仅保存在当前设备，不会上传。
+        已开启 4 个 TTS 模型自动轮换（3.8 Flash → 3.8 Flash Lite → 3.1 Flash → 2.5 Flash），全部用完会自动回退到手机自带语音。生成的音频会永久缓存在本机，删词时会一并删掉。
       </p>
       <div style="display:flex; gap:6px;">
         <input type="password" id="geminiKey" placeholder="AIza..." />
         <button class="secondary-btn" onclick="saveGeminiKey()">保存</button>
       </div>
       <div class="sync-status" id="geminiStatus">当前发音：系统自带语音</div>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px; gap:8px;">
+        <span class="sync-status" id="cacheStatus" style="margin:0;">本地已缓存：0 个音频</span>
+        <button class="secondary-btn" style="padding:5px 10px; font-size:12px;" onclick="clearAllAudioCache()">清空缓存</button>
+      </div>
     </div>
 
     <div class="panel">
@@ -435,16 +439,108 @@
     { id: '3', korean: '물', rom: 'mul', meaning: '水', pos: '名词', example: '물 한 잔 주세요.', reps: 0, interval: 0, ease: 2.5, nextReview: 0 }
   ];
 
+  // ===== IndexedDB 永久音频缓存（删词时同步删掉对应缓存） =====
+  const AUDIO_DB_NAME = 'hangul_audio_cache_v1';
+  const AUDIO_STORE = 'audios';
+  let audioDbPromise = null;
+
+  function openAudioDb() {
+    if (audioDbPromise) return audioDbPromise;
+    audioDbPromise = new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('不支持 IndexedDB'));
+      const req = indexedDB.open(AUDIO_DB_NAME, 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(AUDIO_STORE)) {
+          db.createObjectStore(AUDIO_STORE);
+        }
+      };
+      req.onsuccess = e => resolve(e.target.result);
+      req.onerror = e => reject(e.target.error);
+    });
+    return audioDbPromise;
+  }
+
+  async function idbGetAudio(text) {
+    try {
+      const db = await openAudioDb();
+      return await new Promise(resolve => {
+        const tx = db.transaction(AUDIO_STORE, 'readonly');
+        const req = tx.objectStore(AUDIO_STORE).get(text);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch { return null; }
+  }
+
+  async function idbSetAudio(text, dataUrl) {
+    try {
+      const db = await openAudioDb();
+      await new Promise(resolve => {
+        const tx = db.transaction(AUDIO_STORE, 'readwrite');
+        tx.objectStore(AUDIO_STORE).put(dataUrl, text);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+      updateCacheStatus();
+    } catch {}
+  }
+
+  async function idbDeleteAudio(text) {
+    if (!text) return;
+    audioCache.delete(text);
+    try {
+      const db = await openAudioDb();
+      await new Promise(resolve => {
+        const tx = db.transaction(AUDIO_STORE, 'readwrite');
+        tx.objectStore(AUDIO_STORE).delete(text);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+      updateCacheStatus();
+    } catch {}
+  }
+
+  async function updateCacheStatus() {
+    const el = document.getElementById('cacheStatus');
+    if (!el) return;
+    try {
+      const db = await openAudioDb();
+      const count = await new Promise(resolve => {
+        const tx = db.transaction(AUDIO_STORE, 'readonly');
+        const req = tx.objectStore(AUDIO_STORE).count();
+        req.onsuccess = () => resolve(req.result || 0);
+        req.onerror = () => resolve(0);
+      });
+      el.textContent = `本地已缓存：${count} 个音频`;
+    } catch {
+      el.textContent = `内存已缓存：${audioCache.size} 个音频`;
+    }
+  }
+
+  async function clearAllAudioCache() {
+    if (!confirm('确定清空所有本地语音缓存吗？（不会影响你的单词本和 API Key）')) return;
+    audioCache.clear();
+    try {
+      const db = await openAudioDb();
+      await new Promise(resolve => {
+        const tx = db.transaction(AUDIO_STORE, 'readwrite');
+        tx.objectStore(AUDIO_STORE).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch {}
+    updateCacheStatus();
+    alert('已清空全部本地语音缓存！');
+  }
+
   // ===== 兼容 iPhone 桌面图标模式的强制刷新 =====
   function forceRefresh() {
     const icon = document.getElementById('refreshIcon');
     if (icon) icon.classList.add('spinning');
     setTimeout(() => {
-      try {
-        window.location.reload(true);
-      } catch (e) {
-        window.location.href = window.location.pathname + '?t=' + Date.now();
-      }
+      try { window.location.reload(true); }
+      catch (e) { window.location.href = window.location.pathname + '?t=' + Date.now(); }
     }, 250);
   }
 
@@ -464,22 +560,15 @@
       const code = ch.charCodeAt(0);
       if (code >= 0xAC00 && code <= 0xD7A3) {
         const s = code - 0xAC00;
-        items.push({
-          type: 'hangul',
-          cho: Math.floor(s / 588),
-          jung: Math.floor((s % 588) / 28),
-          jong: JONG_CHAR[s % 28]
-        });
+        items.push({ type: 'hangul', cho: Math.floor(s / 588), jung: Math.floor((s % 588) / 28), jong: JONG_CHAR[s % 28] });
       } else {
         items.push({ type: 'other', char: ch });
       }
     }
     for (let i = 0; i < items.length - 1; i++) {
-      const cur = items[i];
-      const next = items[i + 1];
+      const cur = items[i], next = items[i + 1];
       if (cur.type !== 'hangul' || next.type !== 'hangul') continue;
-      const cJ = cur.jong;
-      const nCho = next.cho;
+      const cJ = cur.jong, nCho = next.cho;
       if (cJ === 'ㅎ' && nCho === 11) { cur.jong = ''; continue; }
       if (cJ === 'ㅎ' && (nCho === 0 || nCho === 3 || nCho === 12)) {
         cur.jong = ''; next.cho = nCho === 0 ? 15 : nCho === 3 ? 16 : 14; continue;
@@ -491,10 +580,7 @@
       if (['ㄷ','ㅅ','ㅆ','ㅈ','ㅊ','ㅌ'].includes(cJ) && (nCho === 2 || nCho === 6)) { cur.jong = 'ㄴ'; continue; }
       if ((cJ === 'ㅂ' || cJ === 'ㅍ') && (nCho === 2 || nCho === 6)) { cur.jong = 'ㅁ'; continue; }
       if (cJ && cJ !== 'ㅇ' && nCho === 11) {
-        const liaisonMap = {
-          'ㄱ': 0, 'ㄲ': 1, 'ㄴ': 2, 'ㄷ': 3, 'ㄹ': 5, 'ㅁ': 6,
-          'ㅂ': 7, 'ㅅ': 9, 'ㅆ': 10, 'ㅈ': 12, 'ㅊ': 14, 'ㅋ': 15, 'ㅌ': 16, 'ㅍ': 17
-        };
+        const liaisonMap = { 'ㄱ':0,'ㄲ':1,'ㄴ':2,'ㄷ':3,'ㄹ':5,'ㅁ':6,'ㅂ':7,'ㅅ':9,'ㅆ':10,'ㅈ':12,'ㅊ':14,'ㅋ':15,'ㅌ':16,'ㅍ':17 };
         if (liaisonMap[cJ] !== undefined) { cur.jong = ''; next.cho = liaisonMap[cJ]; }
       }
     }
@@ -513,9 +599,7 @@
 
   // ===== 熟练度与间隔计算 =====
   function calcNextInterval(w, q) {
-    const reps = w.reps || 0;
-    const iv = w.interval || 0;
-    const ease = w.ease || 2.5;
+    const reps = w.reps || 0, iv = w.interval || 0, ease = w.ease || 2.5;
     if (q === 0) return { reps: 0, interval: 0, nextMs: 60000, label: '1分钟' };
     if (q === 1) {
       const nextIv = Math.max(iv + 1, Math.round((iv || 1) * 1.2));
@@ -534,8 +618,7 @@
   function getMasteryScore(w) { return (w.interval || 0) * 10 + (w.reps || 0); }
 
   function getMasteryBadge(w) {
-    const iv = w.interval || 0;
-    const reps = w.reps || 0;
+    const iv = w.interval || 0, reps = w.reps || 0;
     if (iv >= 7 || reps >= 3) return { label: `熟练 (${iv}天)`, cls: 'm-mastered' };
     if (iv >= 3 || reps === 2) return { label: `熟悉 (${iv}天)`, cls: 'm-familiar' };
     if (iv >= 1 || reps === 1) return { label: `初学 (${iv}天)`, cls: 'm-learn' };
@@ -549,24 +632,17 @@
 
   function selectAllReviewPos() {
     selectedReviewPos = [...POS_LIST];
-    saveReviewPos();
-    renderReviewPosChips();
-    loadNextCard();
+    saveReviewPos(); renderReviewPosChips(); loadNextCard();
   }
 
   function toggleReviewPos(pos) {
     if (pos === 'ALL') { selectAllReviewPos(); return; }
-    if (isAllPosSelected()) {
-      selectedReviewPos = [pos];
-    } else if (selectedReviewPos.includes(pos)) {
+    if (isAllPosSelected()) selectedReviewPos = [pos];
+    else if (selectedReviewPos.includes(pos)) {
       selectedReviewPos = selectedReviewPos.filter(p => p !== pos);
       if (selectedReviewPos.length === 0) selectedReviewPos = [...POS_LIST];
-    } else {
-      selectedReviewPos.push(pos);
-    }
-    saveReviewPos();
-    renderReviewPosChips();
-    loadNextCard();
+    } else selectedReviewPos.push(pos);
+    saveReviewPos(); renderReviewPosChips(); loadNextCard();
   }
 
   function renderReviewPosChips() {
@@ -574,10 +650,7 @@
     if (!container) return;
     const allActive = isAllPosSelected();
     let html = `<button class="pos-chip ${allActive ? 'active' : ''}" onclick="toggleReviewPos('ALL')">全部</button>`;
-    html += POS_LIST.map(pos => {
-      const active = !allActive && selectedReviewPos.includes(pos);
-      return `<button class="pos-chip ${active ? 'active' : ''}" onclick="toggleReviewPos('${pos}')">${pos}</button>`;
-    }).join('');
+    html += POS_LIST.map(pos => `<button class="pos-chip ${!allActive && selectedReviewPos.includes(pos) ? 'active' : ''}" onclick="toggleReviewPos('${pos}')">${pos}</button>`).join('');
     container.innerHTML = html;
   }
 
@@ -609,7 +682,7 @@
     document.getElementById(`tab-${tab}`).classList.add('active');
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     if (tab === 'review') { renderReviewPosChips(); loadNextCard(); }
-    if (tab === 'list') renderList();
+    if (tab === 'list') { renderList(); updateCacheStatus(); }
   }
 
   function loadNextCard() {
@@ -644,13 +717,8 @@
 
     const exampleEl = document.getElementById('backExample');
     const exampleText = (currentWord.example || '').trim();
-    if (exampleText) {
-      exampleEl.textContent = exampleText;
-      exampleEl.style.display = 'block';
-    } else {
-      exampleEl.textContent = '';
-      exampleEl.style.display = 'none';
-    }
+    if (exampleText) { exampleEl.textContent = exampleText; exampleEl.style.display = 'block'; }
+    else { exampleEl.textContent = ''; exampleEl.style.display = 'none'; }
   }
 
   function flipCard(forceState) {
@@ -662,7 +730,7 @@
     document.getElementById('rateButtons').style.visibility = isFlipped ? 'visible' : 'hidden';
   }
 
-  // ===== Gemini TTS 语音合成 + 系统语音回退 =====
+  // ===== Gemini TTS 多模型自动轮换 + 永久缓存 + 系统语音回退 =====
   const audioCache = new Map();
   let currentAudio = null;
 
@@ -670,13 +738,16 @@
     const key = document.getElementById('geminiKey').value.trim();
     localStorage.setItem(GEMINI_KEY_STORAGE, key);
     document.getElementById('geminiStatus').textContent = key
-      ? '✅ 已保存 Gemini Key，点卡片将优先使用 Gemini 语音'
+      ? '✅ 已保存 Gemini Key，4 个 TTS 模型将自动轮换并缓存'
       : '当前发音：系统自带语音';
   }
 
-  function setSoundPlaying(playing) {
+  function setSoundState(state) {
+    // state: 'idle' | 'loading' | 'playing'
     [document.getElementById('soundIconFront'), document.getElementById('soundIconBack')].forEach(el => {
-      if (el) el.classList.toggle('playing', playing);
+      if (!el) return;
+      el.textContent = state === 'loading' ? '⏳' : '🔊';
+      el.classList.toggle('playing', state === 'playing' || state === 'loading');
     });
   }
 
@@ -694,7 +765,7 @@
 
   function speakFallback(text) {
     if (!('speechSynthesis' in window)) {
-      setSoundPlaying(false);
+      setSoundState('idle');
       return alert('当前浏览器不支持语音朗读');
     }
     window.speechSynthesis.cancel();
@@ -703,59 +774,75 @@
     const bestVoice = pickBestKoreanVoice();
     if (bestVoice) u.voice = bestVoice;
     u.rate = 1.0;
-    u.onend = u.onerror = () => setSoundPlaying(false);
+    setSoundState('playing');
+    u.onend = u.onerror = () => setSoundState('idle');
     window.speechSynthesis.speak(u);
   }
 
   async function speak(text) {
     if (!text) return;
-    if (currentAudio) {
-      currentAudio.pause();
-      currentAudio = null;
-    }
+    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    setSoundPlaying(true);
 
     const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
-    if (!apiKey) {
-      speakFallback(text);
-      return;
-    }
+    if (!apiKey) { speakFallback(text); return; }
 
     try {
-      let dataUrl = audioCache.get(text);
-      if (!dataUrl) {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text }] }],
-              generationConfig: {
-                responseModalities: ['AUDIO'],
-                speechConfig: {
-                  languageCode: 'ko-KR',
-                  voiceConfig: {
-                    prebuiltVoiceConfig: { voiceName: 'Kore' }
+      let dataUrl = audioCache.get(text) || await idbGetAudio(text);
+      if (dataUrl) {
+        audioCache.set(text, dataUrl);
+      } else {
+        setSoundState('loading');
+        const TTS_MODELS = [
+          'gemini-3.8-flash-tts',
+          'gemini-3.8-flash-lite-tts',
+          'gemini-3.1-flash-tts',
+          'gemini-2.5-flash-tts'
+        ];
+        let inlineData = null;
+        let lastErr = null;
+        for (const model of TTS_MODELS) {
+          try {
+            const res = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text }] }],
+                  generationConfig: {
+                    responseModalities: ['AUDIO'],
+                    speechConfig: {
+                      languageCode: 'ko-KR',
+                      voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
+                    }
                   }
-                }
+                })
               }
-            })
+            );
+            if (!res.ok) throw new Error(`${model} HTTP ${res.status}`);
+            const data = await res.json();
+            const candidate = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+            if (candidate && candidate.data) {
+              inlineData = candidate;
+              break;
+            }
+          } catch (e) {
+            lastErr = e;
+            console.warn('尝试模型失败，切换下一个:', e.message);
           }
-        );
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        const inlineData = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-        if (!inlineData || !inlineData.data) throw new Error('无音频返回');
+        }
+        if (!inlineData) throw lastErr || new Error('所有 TTS 模型均无音频返回');
         const mime = inlineData.mimeType || 'audio/wav';
         dataUrl = `data:${mime};base64,${inlineData.data}`;
         audioCache.set(text, dataUrl);
+        await idbSetAudio(text, dataUrl);
       }
 
+      setSoundState('playing');
       const audio = new Audio(dataUrl);
       currentAudio = audio;
-      audio.onended = audio.onerror = () => setSoundPlaying(false);
+      audio.onended = audio.onerror = () => setSoundState('idle');
       await audio.play();
     } catch (err) {
       console.warn('Gemini 语音失败，回退到系统语音:', err);
@@ -763,37 +850,27 @@
     }
   }
 
-  // ===== 卡片手势：轻点听读音 / 上滑看意思 / 下滑翻回 / 电脑双击翻面 =====
+  // ===== 卡片手势 =====
   (function initCardGestures() {
     const scene = document.getElementById('cardScene');
     const card = document.getElementById('flashcard');
-    let startY = 0, deltaY = 0, dragging = false;
-    let clickTimer = null;
-    let lastTouchTime = 0;
+    let startY = 0, deltaY = 0, dragging = false, clickTimer = null, lastTouchTime = 0;
 
     scene.addEventListener('touchstart', e => {
       if (!currentWord || e.touches.length !== 1) return;
-      startY = e.touches[0].clientY;
-      deltaY = 0;
-      dragging = true;
-      card.classList.add('dragging');
+      startY = e.touches[0].clientY; deltaY = 0; dragging = true; card.classList.add('dragging');
     }, { passive: true });
 
     scene.addEventListener('touchmove', e => {
       if (!dragging) return;
       deltaY = e.touches[0].clientY - startY;
       const clamped = Math.max(-90, Math.min(90, deltaY));
-      const baseRot = isFlipped ? 180 : 0;
-      card.style.transform = `translateY(${clamped * 0.45}px) rotateY(${baseRot}deg)`;
+      card.style.transform = `translateY(${clamped * 0.45}px) rotateY(${isFlipped ? 180 : 0}deg)`;
     }, { passive: true });
 
     scene.addEventListener('touchend', () => {
       if (!dragging) return;
-      dragging = false;
-      lastTouchTime = Date.now();
-      card.classList.remove('dragging');
-      card.style.transform = '';
-
+      dragging = false; lastTouchTime = Date.now(); card.classList.remove('dragging'); card.style.transform = '';
       if (deltaY < -45 && !isFlipped) flipCard(true);
       else if (deltaY > 45 && isFlipped) flipCard(false);
       else if (Math.abs(deltaY) < 12) speak(currentWord.korean);
@@ -801,18 +878,9 @@
     });
 
     scene.addEventListener('click', () => {
-      if (Date.now() - lastTouchTime < 500) return;
-      if (!currentWord) return;
-      if (clickTimer) {
-        clearTimeout(clickTimer);
-        clickTimer = null;
-        flipCard();
-      } else {
-        clickTimer = setTimeout(() => {
-          clickTimer = null;
-          speak(currentWord.korean);
-        }, 230);
-      }
+      if (Date.now() - lastTouchTime < 500 || !currentWord) return;
+      if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; flipCard(); }
+      else clickTimer = setTimeout(() => { clickTimer = null; speak(currentWord.korean); }, 230);
     });
   })();
 
@@ -833,11 +901,7 @@
     const pos = document.getElementById('inPos').value;
     const example = document.getElementById('inExample').value.trim();
     if (!korean || !meaning) return alert('请至少填写「韩文单词」和「意思」');
-    words.unshift({
-      id: Date.now().toString(),
-      korean, rom, meaning, pos, example,
-      reps: 0, interval: 0, ease: 2.5, nextReview: 0
-    });
+    words.unshift({ id: Date.now().toString(), korean, rom, meaning, pos, example, reps: 0, interval: 0, ease: 2.5, nextReview: 0 });
     saveLocal();
     document.getElementById('inKorean').value = '';
     document.getElementById('inRom').value = '';
@@ -871,15 +935,20 @@
 
     const idx = words.findIndex(item => item.id === id);
     if (idx !== -1) {
+      const oldKorean = words[idx].korean;
+      if (oldKorean && oldKorean !== korean) {
+        idbDeleteAudio(oldKorean); // 改了拼写后顺便清掉旧拼写的缓存
+      }
       words[idx] = { ...words[idx], korean, rom, meaning, pos, example };
-      saveLocal();
-      renderList();
-      closeEditModal();
+      saveLocal(); renderList(); closeEditModal();
     }
   }
 
   function deleteWord(id) {
-    if (!confirm('确定删除这个单词吗？')) return;
+    const target = words.find(w => w.id === id);
+    if (!target) return;
+    if (!confirm(`确定删除「${target.korean}」吗？它的本地语音缓存也会一并删除。`)) return;
+    idbDeleteAudio(target.korean); // 删词时联动删除该词的本地语音缓存
     words = words.filter(w => w.id !== id);
     saveLocal();
     renderList();
@@ -892,9 +961,7 @@
     const listEl = document.getElementById('wordList');
 
     let filtered = words.filter(w => {
-      const matchKw = w.korean.toLowerCase().includes(kw) ||
-        w.meaning.toLowerCase().includes(kw) ||
-        (w.rom || '').toLowerCase().includes(kw);
+      const matchKw = w.korean.toLowerCase().includes(kw) || w.meaning.toLowerCase().includes(kw) || (w.rom || '').toLowerCase().includes(kw);
       const matchPos = posFilter === 'ALL' || (w.pos || '其他') === posFilter;
       return matchKw && matchPos;
     });
@@ -943,13 +1010,9 @@
       try {
         const data = JSON.parse(ev.target.result);
         if (!Array.isArray(data)) throw new Error();
-        words = data;
-        saveLocal();
-        renderList();
+        words = data; saveLocal(); renderList();
         alert(`成功导入 ${words.length} 个单词！`);
-      } catch {
-        alert('文件格式不对，请选择导出的 .json 备份文件。');
-      }
+      } catch { alert('文件格式不对，请选择导出的 .json 备份文件。'); }
     };
     reader.readAsText(file);
   }
@@ -982,18 +1045,12 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       if (Array.isArray(data)) {
-        words = data;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
-        updateStats();
-        renderList();
+        words = data; localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+        updateStats(); renderList();
         document.getElementById('syncStatus').textContent = `✅ 已从云端拉取 ${words.length} 个单词`;
         alert(`拉取成功！共同步 ${words.length} 个单词。`);
-      } else {
-        alert('云端暂无数据。');
-      }
-    } catch (err) {
-      alert('拉取失败：' + err.message);
-    }
+      } else alert('云端暂无数据。');
+    } catch (err) { alert('拉取失败：' + err.message); }
   }
 
   document.getElementById('themeBtn').onclick = () => {
@@ -1009,8 +1066,9 @@
   const savedGeminiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
   document.getElementById('geminiKey').value = savedGeminiKey;
   if (savedGeminiKey) {
-    document.getElementById('geminiStatus').textContent = '✅ 已保存 Gemini Key，点卡片将优先使用 Gemini 语音';
+    document.getElementById('geminiStatus').textContent = '✅ 已保存 Gemini Key，4 个 TTS 模型将自动轮换并缓存';
   }
+  updateCacheStatus();
   renderReviewPosChips();
   loadNextCard();
 </script>
