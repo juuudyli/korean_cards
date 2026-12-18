@@ -597,6 +597,28 @@
     document.getElementById('editRom').value = val ? hangulToRom(val) : '';
   }
 
+  // ===== 本地防输错字提醒（零延迟、零额度消耗） =====
+  function checkKoreanInput(korean, excludeId = null) {
+    const warnings = [];
+    // 1. 散落未拼完整的韩文字母（兼容字母/子母）
+    if (/[\u1100-\u11FF\u3130-\u318F]/.test(korean)) {
+      warnings.push('• 检测到未拼完整的韩文字母（如 ㄱ、ㅏ 等），可能是输入法没拼完');
+    }
+    // 2. 混入了英文或中文汉字
+    if (/[A-Za-z\u4E00-\u9FFF]/.test(korean)) {
+      warnings.push('• 韩文单词里混入了英文或中文字符');
+    }
+    // 3. 词库重复单词检查
+    const dup = words.find(w => w.korean === korean && w.id !== excludeId);
+    if (dup) {
+      warnings.push(`• 词库里已经存在「${dup.korean}」（意思：${dup.meaning}）`);
+    }
+    if (warnings.length > 0) {
+      return confirm(`⚠️ 发现以下可能的手误：\n\n${warnings.join('\n')}\n\n确定仍要保存吗？点「取消」可以回去修改。`);
+    }
+    return true;
+  }
+
   // ===== 熟练度与间隔计算 =====
   function calcNextInterval(w, q) {
     const reps = w.reps || 0, iv = w.interval || 0, ease = w.ease || 2.5;
@@ -743,7 +765,6 @@
   }
 
   function setSoundState(state) {
-    // state: 'idle' | 'loading' | 'playing'
     [document.getElementById('soundIconFront'), document.getElementById('soundIconBack')].forEach(el => {
       if (!el) return;
       el.textContent = state === 'loading' ? '⏳' : '🔊';
@@ -901,6 +922,8 @@
     const pos = document.getElementById('inPos').value;
     const example = document.getElementById('inExample').value.trim();
     if (!korean || !meaning) return alert('请至少填写「韩文单词」和「意思」');
+    if (!checkKoreanInput(korean)) return; // 本地防输错字检查
+
     words.unshift({ id: Date.now().toString(), korean, rom, meaning, pos, example, reps: 0, interval: 0, ease: 2.5, nextReview: 0 });
     saveLocal();
     document.getElementById('inKorean').value = '';
@@ -932,6 +955,7 @@
     const pos = document.getElementById('editPos').value;
     const example = document.getElementById('editExample').value.trim();
     if (!korean || !meaning) return alert('请至少填写「韩文单词」和「意思」');
+    if (!checkKoreanInput(korean, id)) return; // 本地防输错字检查（排除自身）
 
     const idx = words.findIndex(item => item.id === id);
     if (idx !== -1) {
