@@ -467,7 +467,26 @@
     document.getElementById('editRom').value = val ? hangulToRom(val) : '';
   }
 
-  // ===== 熟练度计算 =====
+  // ===== 熟练度与间隔计算（按钮提示与实际写入完全一致） =====
+  function calcNextInterval(w, q) {
+    const reps = w.reps || 0;
+    const iv = w.interval || 0;
+    const ease = w.ease || 2.5;
+    if (q === 0) return { reps: 0, interval: 0, nextMs: 60000, label: '1分钟' };
+    if (q === 1) {
+      const nextIv = Math.max(iv + 1, Math.round((iv || 1) * 1.2));
+      return { reps, interval: nextIv, nextMs: nextIv * 86400000, label: `${nextIv}天` };
+    }
+    if (q === 2) {
+      const nextReps = reps + 1;
+      const nextIv = nextReps === 1 ? 3 : nextReps === 2 ? 7 : Math.round((iv || 3) * ease);
+      return { reps: nextReps, interval: nextIv, nextMs: nextIv * 86400000, label: `${nextIv}天` };
+    }
+    const nextReps = reps + 1;
+    const nextIv = Math.max(7, Math.round((iv || 4) * ease * 1.3));
+    return { reps: nextReps, interval: nextIv, nextMs: nextIv * 86400000, label: `${nextIv}天` };
+  }
+
   function getMasteryScore(w) {
     return (w.interval || 0) * 10 + (w.reps || 0);
   }
@@ -584,6 +603,11 @@
     card.style.transform = '';
     document.getElementById('rateButtons').style.visibility = 'hidden';
 
+    // 动态更新评分按钮上的间隔天数提示
+    for (let q = 0; q < 4; q++) {
+      document.getElementById(`iv${q}`).textContent = calcNextInterval(currentWord, q).label;
+    }
+
     document.getElementById('frontPos').textContent = currentWord.pos || '单词';
     document.getElementById('backPos').textContent = currentWord.pos || '单词';
     document.getElementById('frontWord').textContent = currentWord.korean;
@@ -685,24 +709,10 @@
 
   function rateWord(q) {
     if (!currentWord) return;
-    const now = Date.now();
-    const day = 86400000;
-    if (q === 0) {
-      currentWord.reps = 0;
-      currentWord.interval = 0;
-      currentWord.nextReview = now + 60000;
-    } else if (q === 1) {
-      currentWord.interval = Math.max(1, Math.round((currentWord.interval || 1) * 1.2));
-      currentWord.nextReview = now + currentWord.interval * day;
-    } else if (q === 2) {
-      currentWord.reps = (currentWord.reps || 0) + 1;
-      currentWord.interval = currentWord.reps === 1 ? 1 : currentWord.reps === 2 ? 3 : Math.round(currentWord.interval * currentWord.ease);
-      currentWord.nextReview = now + currentWord.interval * day;
-    } else {
-      currentWord.reps = (currentWord.reps || 0) + 1;
-      currentWord.interval = Math.max(4, Math.round((currentWord.interval || 2) * currentWord.ease * 1.3));
-      currentWord.nextReview = now + currentWord.interval * day;
-    }
+    const res = calcNextInterval(currentWord, q);
+    currentWord.reps = res.reps;
+    currentWord.interval = res.interval;
+    currentWord.nextReview = Date.now() + res.nextMs;
     saveLocal();
     loadNextCard();
   }
