@@ -528,11 +528,13 @@
     window.speechSynthesis.speak(u);
   }
 
-  // ===== 卡片手势：轻点听读音 / 上滑看意思 / 下滑翻回 / 双击翻面 =====
+  // ===== 卡片手势：轻点听读音 / 上滑看意思 / 下滑翻回 / 电脑双击翻面（已修复 iOS 重复播音） =====
   (function initCardGestures() {
     const scene = document.getElementById('cardScene');
     const card = document.getElementById('flashcard');
     let startY = 0, deltaY = 0, dragging = false;
+    let clickTimer = null;
+    let lastTouchTime = 0;
 
     scene.addEventListener('touchstart', e => {
       if (!currentWord || e.touches.length !== 1) return;
@@ -553,6 +555,7 @@
     scene.addEventListener('touchend', () => {
       if (!dragging) return;
       dragging = false;
+      lastTouchTime = Date.now();
       card.classList.remove('dragging');
       card.style.transform = '';
 
@@ -566,9 +569,9 @@
       deltaY = 0;
     });
 
-    let clickTimer = null;
-    scene.addEventListener('click', e => {
-      if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
+    scene.addEventListener('click', () => {
+      // 拦住 iOS 触控后模拟出来的幽灵点击，防止播两遍声音
+      if (Date.now() - lastTouchTime < 500) return;
       if (!currentWord) return;
       if (clickTimer) {
         clearTimeout(clickTimer);
