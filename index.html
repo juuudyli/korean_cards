@@ -106,11 +106,25 @@
     }
     .word-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 0; border-bottom: 1px solid var(--border);
+      padding: 12px 0; border-bottom: 1px solid var(--border); gap: 8px;
     }
     .word-item:last-child { border-bottom: none; }
     .word-item-kr { font-size: 17px; font-weight: 700; }
     .word-item-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    /* 编辑弹窗 */
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-mask.show { display: flex; }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .modal-actions button { flex: 1; margin-top: 0; }
 
     /* 底部导航 */
     nav {
@@ -220,7 +234,7 @@
       <div style="margin-top:12px;">
         <label>云端同步接口（可选，填 Firebase REST URL）</label>
         <div style="display:flex; gap:6px;">
-          <input type="text" id="cloudUrl" placeholder="https://你的项目.firebaseio.com/words.json" />
+          <input type="text" id="cloudUrl" placeholder="https://你的项目.firebasedatabase.app/words.json" />
           <button class="secondary-btn" onclick="saveCloudUrl()">保存</button>
         </div>
         <div style="display:flex; gap:8px; margin-top:8px;">
@@ -240,6 +254,35 @@
     </div>
   </section>
 </main>
+
+<!-- 编辑单词弹窗 -->
+<div class="modal-mask" id="editModal" onclick="if(event.target===this) closeEditModal()">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">编辑单词</h3>
+    <input type="hidden" id="editId" />
+    <label>韩文单词 *</label>
+    <input type="text" id="editKorean" oninput="autoFillEditRom()" />
+    <label>罗马音 / 发音提示</label>
+    <input type="text" id="editRom" />
+    <label>意思 *</label>
+    <input type="text" id="editMeaning" />
+    <label>词性</label>
+    <select id="editPos">
+      <option value="名词">名词</option>
+      <option value="动词">动词</option>
+      <option value="形容词">形容词</option>
+      <option value="副词">副词</option>
+      <option value="短语/问候">短语/问候</option>
+      <option value="其他">其他</option>
+    </select>
+    <label>例句（选填）</label>
+    <textarea id="editExample" rows="2"></textarea>
+    <div class="modal-actions">
+      <button class="secondary-btn" onclick="closeEditModal()">取消</button>
+      <button class="primary-btn" onclick="saveEdit()">保存修改</button>
+    </div>
+  </div>
+</div>
 
 <nav>
   <button class="active" data-tab="review" onclick="switchTab('review')"><span>🧠</span><span>复习</span></button>
@@ -282,6 +325,11 @@
   function autoFillRom() {
     const val = document.getElementById('inKorean').value.trim();
     document.getElementById('inRom').value = val ? hangulToRom(val) : '';
+  }
+
+  function autoFillEditRom() {
+    const val = document.getElementById('editKorean').value.trim();
+    document.getElementById('editRom').value = val ? hangulToRom(val) : '';
   }
 
   // ===== 核心逻辑与存储 =====
@@ -397,6 +445,41 @@
     alert('已添加到词库！');
   }
 
+  // ===== 编辑单词逻辑 =====
+  function openEditModal(id) {
+    const w = words.find(item => item.id === id);
+    if (!w) return;
+    document.getElementById('editId').value = w.id;
+    document.getElementById('editKorean').value = w.korean || '';
+    document.getElementById('editRom').value = w.rom || '';
+    document.getElementById('editMeaning').value = w.meaning || '';
+    document.getElementById('editPos').value = w.pos || '名词';
+    document.getElementById('editExample').value = w.example || '';
+    document.getElementById('editModal').classList.add('show');
+  }
+
+  function closeEditModal() {
+    document.getElementById('editModal').classList.remove('show');
+  }
+
+  function saveEdit() {
+    const id = document.getElementById('editId').value;
+    const korean = document.getElementById('editKorean').value.trim();
+    const rom = document.getElementById('editRom').value.trim();
+    const meaning = document.getElementById('editMeaning').value.trim();
+    const pos = document.getElementById('editPos').value;
+    const example = document.getElementById('editExample').value.trim();
+    if (!korean || !meaning) return alert('请至少填写「韩文单词」和「意思」');
+
+    const idx = words.findIndex(item => item.id === id);
+    if (idx !== -1) {
+      words[idx] = { ...words[idx], korean, rom, meaning, pos, example };
+      saveLocal();
+      renderList();
+      closeEditModal();
+    }
+  }
+
   function deleteWord(id) {
     if (!confirm('确定删除这个单词吗？')) return;
     words = words.filter(w => w.id !== id);
@@ -418,12 +501,13 @@
     }
     listEl.innerHTML = filtered.map(w => `
       <div class="word-item">
-        <div>
+        <div style="min-width:0; flex:1;">
           <div class="word-item-kr">${w.korean} <span style="font-size:12px; color:var(--muted); font-weight:400;">[${w.pos || ''}]</span></div>
           <div class="word-item-sub">${w.rom ? w.rom + ' · ' : ''}${w.meaning}</div>
         </div>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:6px; flex-shrink:0;">
           <button class="secondary-btn" onclick="speak('${w.korean.replace(/'/g, "\\'")}', 1.0)">🔊</button>
+          <button class="secondary-btn" onclick="openEditModal('${w.id}')">改</button>
           <button class="secondary-btn" style="color:var(--danger);" onclick="deleteWord('${w.id}')">删</button>
         </div>
       </div>
@@ -460,7 +544,7 @@
   function saveCloudUrl() {
     const url = document.getElementById('cloudUrl').value.trim();
     localStorage.setItem(CLOUD_URL_KEY, url);
-    document.getElementById('syncStatus').textContent = url ? '已保存云端地址，录入单词将自动上传' : '当前模式：本地存储';
+    document.getElementById('syncStatus').textContent = url ? '已保存云端地址，录入或修改单词将自动上传' : '当前模式：本地存储';
   }
 
   async function pushToCloud(silent = false) {
