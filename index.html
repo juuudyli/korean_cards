@@ -61,8 +61,30 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
+    /* 复习页分类多选标签 */
+    .pos-chips {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+    }
+    .pos-chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pos-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
     /* 3D 手势卡片 */
-    .stats-bar { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .stats-bar { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
     .card-scene {
       perspective: 1000px; width: 100%; height: 340px; margin: 8px 0 18px;
       touch-action: none; user-select: none; -webkit-user-select: none;
@@ -222,8 +244,10 @@
 <main>
   <!-- 1. 复习页 -->
   <section id="tab-review" class="tab-pane active">
+    <div class="pos-chips" id="reviewPosChips"></div>
+
     <div class="stats-bar">
-      <span id="dueCount">今日待复习：0</span>
+      <span id="dueCount">待复习：0</span>
       <span id="totalCount">总词库：0</span>
     </div>
 
@@ -263,9 +287,12 @@
 
     <div id="emptyReview" class="panel" style="display:none; text-align:center; padding:40px 20px;">
       <div style="font-size:40px; margin-bottom:10px;">🎉</div>
-      <div style="font-size:17px; font-weight:600;">今日任务已完成！</div>
-      <p style="font-size:13px; color:var(--muted);">去「录入」添加新单词，或者等下次复习时间到来自动刷新。</p>
-      <button class="secondary-btn" onclick="switchTab('add')">+ 录入新单词</button>
+      <div style="font-size:17px; font-weight:600;" id="emptyReviewTitle">今日任务已完成！</div>
+      <p style="font-size:13px; color:var(--muted);" id="emptyReviewDesc">去「录入」添加新单词，或者点上方标签切换其他词性继续复习。</p>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button class="secondary-btn" onclick="selectAllReviewPos()">复习全部词性</button>
+        <button class="secondary-btn" onclick="switchTab('add')">+ 录入新单词</button>
+      </div>
     </div>
   </section>
 
@@ -384,7 +411,9 @@
 <script>
   const STORAGE_KEY = 'hangul_cards_v1';
   const CLOUD_URL_KEY = 'hangul_cloud_url';
+  const REVIEW_POS_KEY = 'hangul_review_pos_v1';
   const TIME_ZONE = 'Europe/Paris'; // 巴黎时区（当前冬令时 CET UTC+1，夏令时会自动切换）
+  const POS_LIST = ['名词', '动词', '形容词', '副词', '短语/问候', '其他'];
 
   function getParisTimeStr() {
     return new Date().toLocaleTimeString('zh-CN', { timeZone: TIME_ZONE, hour12: false });
@@ -459,6 +488,55 @@
     return { label: '新词', cls: 'm-new' };
   }
 
+  // ===== 复习分类多选逻辑 =====
+  let selectedReviewPos = JSON.parse(localStorage.getItem(REVIEW_POS_KEY) || 'null') || [...POS_LIST];
+
+  function isAllPosSelected() {
+    return selectedReviewPos.length === POS_LIST.length;
+  }
+
+  function saveReviewPos() {
+    localStorage.setItem(REVIEW_POS_KEY, JSON.stringify(selectedReviewPos));
+  }
+
+  function selectAllReviewPos() {
+    selectedReviewPos = [...POS_LIST];
+    saveReviewPos();
+    renderReviewPosChips();
+    loadNextCard();
+  }
+
+  function toggleReviewPos(pos) {
+    if (pos === 'ALL') {
+      selectAllReviewPos();
+      return;
+    }
+    if (isAllPosSelected()) {
+      // 从「全部」状态点某个词性 -> 直接单选该词性，体验更顺手
+      selectedReviewPos = [pos];
+    } else if (selectedReviewPos.includes(pos)) {
+      selectedReviewPos = selectedReviewPos.filter(p => p !== pos);
+      if (selectedReviewPos.length === 0) selectedReviewPos = [...POS_LIST];
+    } else {
+      selectedReviewPos.push(pos);
+    }
+    saveReviewPos();
+    renderReviewPosChips();
+    loadNextCard();
+  }
+
+  function renderReviewPosChips() {
+    const container = document.getElementById('reviewPosChips');
+    if (!container) return;
+    const allActive = isAllPosSelected();
+    let html = `<button class="pos-chip ${allActive ? 'active' : ''}" onclick="toggleReviewPos('ALL')">全部</button>`;
+    html += POS_LIST.map(pos => {
+      const active = !allActive && selectedReviewPos.includes(pos);
+      return `<button class="pos-chip ${active ? 'active' : ''}" onclick="toggleReviewPos('${pos}')">${pos}</button>`;
+    }).join('');
+    container.innerHTML = html;
+  }
+
   // ===== 核心逻辑与存储 =====
   let words = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || DEFAULT_WORDS;
   let currentWord = null;
@@ -471,10 +549,19 @@
     if (url) pushToCloud(true);
   }
 
-  function updateStats() {
+  function getFilteredDueWords() {
     const now = Date.now();
-    const due = words.filter(w => !w.nextReview || w.nextReview <= now);
-    document.getElementById('dueCount').textContent = `今日待复习：${due.length}`;
+    return words.filter(w => {
+      const inPos = selectedReviewPos.includes(w.pos || '其他');
+      const isDue = !w.nextReview || w.nextReview <= now;
+      return inPos && isDue;
+    });
+  }
+
+  function updateStats() {
+    const due = getFilteredDueWords();
+    const label = isAllPosSelected() ? '今日待复习' : `所选分类待复习`;
+    document.getElementById('dueCount').textContent = `${label}：${due.length}`;
     document.getElementById('totalCount').textContent = `总词库：${words.length}`;
   }
 
@@ -482,17 +569,17 @@
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
     document.getElementById(`tab-${tab}`).classList.add('active');
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    if (tab === 'review') loadNextCard();
+    if (tab === 'review') { renderReviewPosChips(); loadNextCard(); }
     if (tab === 'list') renderList();
   }
 
   function loadNextCard() {
-    const now = Date.now();
-    const due = words.filter(w => !w.nextReview || w.nextReview <= now);
+    const due = getFilteredDueWords();
     updateStats();
     if (due.length === 0) {
       document.getElementById('reviewContainer').style.display = 'none';
       document.getElementById('emptyReview').style.display = 'block';
+      document.getElementById('emptyReviewTitle').textContent = isAllPosSelected() ? '今日任务已完成！' : '所选分类暂无待复习单词';
       currentWord = null;
       return;
     }
@@ -804,6 +891,7 @@
   if (localStorage.getItem(CLOUD_URL_KEY)) {
     document.getElementById('syncStatus').textContent = '已配置云端地址，点「从云端拉取」即可同步';
   }
+  renderReviewPosChips();
   loadNextCard();
 </script>
 </body>
