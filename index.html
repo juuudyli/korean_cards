@@ -51,6 +51,9 @@
       background: none; border: 1px solid var(--border); color: var(--text);
       border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer;
     }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinning { display: inline-block; animation: spin 0.6s linear infinite; }
+
     main {
       flex: 1; padding: 16px; max-width: 520px; width: 100%; margin: 0 auto;
       padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
@@ -211,7 +214,7 @@
 <header>
   <h1>🇰🇷 韩语记忆卡</h1>
   <div style="display:flex; gap:6px;">
-    <button class="icon-btn" id="refreshBtn" title="强制刷新获取最新版" onclick="forceRefresh()">🔄</button>
+    <button class="icon-btn" id="refreshBtn" title="强制刷新获取最新版" onclick="forceRefresh()"><span id="refreshIcon">🔄</span></button>
     <button class="icon-btn" id="themeBtn">🌙</button>
   </div>
 </header>
@@ -397,11 +400,17 @@
     { id: '3', korean: '물', rom: 'mul', meaning: '水', pos: '名词', example: '물 한 잔 주세요.', reps: 0, interval: 0, ease: 2.5, nextReview: 0 }
   ];
 
-  // ===== 强制刷新获取最新网页代码（保留本地数据） =====
+  // ===== 兼容 iPhone 桌面图标模式的强制刷新 =====
   function forceRefresh() {
-    const url = new URL(window.location.href);
-    url.searchParams.set('t', Date.now());
-    window.location.replace(url.toString());
+    const icon = document.getElementById('refreshIcon');
+    if (icon) icon.classList.add('spinning');
+    setTimeout(() => {
+      try {
+        window.location.reload(true);
+      } catch (e) {
+        window.location.href = window.location.pathname + '?t=' + Date.now();
+      }
+    }, 250);
   }
 
   // ===== 韩文自动转罗马音 =====
@@ -528,7 +537,7 @@
     window.speechSynthesis.speak(u);
   }
 
-  // ===== 卡片手势：轻点听读音 / 上滑看意思 / 下滑翻回 / 电脑双击翻面（已修复 iOS 重复播音） =====
+  // ===== 卡片手势：轻点听读音 / 上滑看意思 / 下滑翻回 / 电脑双击翻面 =====
   (function initCardGestures() {
     const scene = document.getElementById('cardScene');
     const card = document.getElementById('flashcard');
@@ -570,7 +579,6 @@
     });
 
     scene.addEventListener('click', () => {
-      // 拦住 iOS 触控后模拟出来的幽灵点击，防止播两遍声音
       if (Date.now() - lastTouchTime < 500) return;
       if (!currentWord) return;
       if (clickTimer) {
