@@ -104,13 +104,28 @@
       padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px;
       background: var(--bg); color: var(--text); font-size: 13px; cursor: pointer;
     }
+    .filter-row {
+      display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; margin-bottom: 10px;
+    }
+    .filter-row select { padding: 7px 10px; font-size: 13px; }
     .word-item {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 0; border-bottom: 1px solid var(--border); gap: 8px;
     }
     .word-item:last-child { border-bottom: none; }
-    .word-item-kr { font-size: 17px; font-weight: 700; }
+    .word-item-kr { font-size: 17px; font-weight: 700; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .word-item-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .mastery-tag {
+      font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 600;
+    }
+    .m-new { background: #e2e8f0; color: #475569; }
+    .m-learn { background: #fef3c7; color: #b45309; }
+    .m-familiar { background: #dbeafe; color: #1d4ed8; }
+    .m-mastered { background: #d1fae5; color: #047857; }
+    [data-theme="dark"] .m-new { background: #334155; color: #cbd5e1; }
+    [data-theme="dark"] .m-learn { background: #78350f; color: #fde68a; }
+    [data-theme="dark"] .m-familiar { background: #1e3a8a; color: #bfdbfe; }
+    [data-theme="dark"] .m-mastered { background: #064e3b; color: #a7f3d0; }
 
     /* 编辑弹窗 */
     .modal-mask {
@@ -246,9 +261,25 @@
     </div>
 
     <div class="panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h3 style="margin:0;">我的词库</h3>
-        <input type="text" id="searchInput" placeholder="搜索单词或意思..." style="width:55%; padding:6px 10px; font-size:13px;" oninput="renderList()" />
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+        <h3 style="margin:0; white-space:nowrap;">我的词库</h3>
+        <input type="text" id="searchInput" placeholder="搜索单词或意思..." style="width:60%; padding:6px 10px; font-size:13px;" oninput="renderList()" />
+      </div>
+      <div class="filter-row">
+        <select id="filterPos" onchange="renderList()">
+          <option value="ALL">全部词性</option>
+          <option value="名词">名词</option>
+          <option value="动词">动词</option>
+          <option value="形容词">形容词</option>
+          <option value="副词">副词</option>
+          <option value="短语/问候">短语/问候</option>
+          <option value="其他">其他</option>
+        </select>
+        <select id="sortOrder" onchange="renderList()">
+          <option value="mastery_desc">最熟练 → 最生疏</option>
+          <option value="mastery_asc">最生疏 → 最熟练</option>
+          <option value="newest">最新添加在前</option>
+        </select>
       </div>
       <div id="wordList"></div>
     </div>
@@ -330,6 +361,20 @@
   function autoFillEditRom() {
     const val = document.getElementById('editKorean').value.trim();
     document.getElementById('editRom').value = val ? hangulToRom(val) : '';
+  }
+
+  // ===== 熟练度计算 =====
+  function getMasteryScore(w) {
+    return (w.interval || 0) * 10 + (w.reps || 0);
+  }
+
+  function getMasteryBadge(w) {
+    const iv = w.interval || 0;
+    const reps = w.reps || 0;
+    if (iv >= 7 || reps >= 3) return { label: `熟练 (${iv}天)`, cls: 'm-mastered' };
+    if (iv >= 3 || reps === 2) return { label: `熟悉 (${iv}天)`, cls: 'm-familiar' };
+    if (iv >= 1 || reps === 1) return { label: `初学 (${iv}天)`, cls: 'm-learn' };
+    return { label: '新词', cls: 'm-new' };
   }
 
   // ===== 核心逻辑与存储 =====
@@ -489,20 +534,38 @@
 
   function renderList() {
     const kw = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    const posFilter = document.getElementById('filterPos').value;
+    const sortOrder = document.getElementById('sortOrder').value;
     const listEl = document.getElementById('wordList');
-    const filtered = words.filter(w =>
-      w.korean.toLowerCase().includes(kw) ||
-      w.meaning.toLowerCase().includes(kw) ||
-      (w.rom || '').toLowerCase().includes(kw)
-    );
+
+    let filtered = words.filter(w => {
+      const matchKw = w.korean.toLowerCase().includes(kw) ||
+        w.meaning.toLowerCase().includes(kw) ||
+        (w.rom || '').toLowerCase().includes(kw);
+      const matchPos = posFilter === 'ALL' || (w.pos || '其他') === posFilter;
+      return matchKw && matchPos;
+    });
+
+    if (sortOrder === 'mastery_desc') {
+      filtered.sort((a, b) => getMasteryScore(b) - getMasteryScore(a));
+    } else if (sortOrder === 'mastery_asc') {
+      filtered.sort((a, b) => getMasteryScore(a) - getMasteryScore(b));
+    }
+
     if (!filtered.length) {
       listEl.innerHTML = '<div style="color:var(--muted); font-size:13px; padding:16px 0; text-align:center;">没有找到匹配的单词</div>';
       return;
     }
-    listEl.innerHTML = filtered.map(w => `
+    listEl.innerHTML = filtered.map(w => {
+      const badge = getMasteryBadge(w);
+      return `
       <div class="word-item">
         <div style="min-width:0; flex:1;">
-          <div class="word-item-kr">${w.korean} <span style="font-size:12px; color:var(--muted); font-weight:400;">[${w.pos || ''}]</span></div>
+          <div class="word-item-kr">
+            <span>${w.korean}</span>
+            <span style="font-size:12px; color:var(--muted); font-weight:400;">[${w.pos || '其他'}]</span>
+            <span class="mastery-tag ${badge.cls}">${badge.label}</span>
+          </div>
           <div class="word-item-sub">${w.rom ? w.rom + ' · ' : ''}${w.meaning}</div>
         </div>
         <div style="display:flex; gap:6px; flex-shrink:0;">
@@ -510,8 +573,8 @@
           <button class="secondary-btn" onclick="openEditModal('${w.id}')">改</button>
           <button class="secondary-btn" style="color:var(--danger);" onclick="deleteWord('${w.id}')">删</button>
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
   }
 
   function exportJSON() {
