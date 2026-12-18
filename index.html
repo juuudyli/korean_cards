@@ -338,6 +338,18 @@
         </div>
         <div class="sync-status" id="syncStatus">当前模式：本地存储</div>
       </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+
+      <h3 style="margin:0 0 6px;">Gemini 语音设置（仅存本地）</h3>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 8px;">
+        填入 Google AI Studio 免费申请的 Gemini API Key 后，点卡片将优先用 Gemini（韩语浊化、连音更自然）播报发音。Key 仅保存在当前设备，不会上传。
+      </p>
+      <div style="display:flex; gap:6px;">
+        <input type="password" id="geminiKey" placeholder="AIza..." />
+        <button class="secondary-btn" onclick="saveGeminiKey()">保存</button>
+      </div>
+      <div class="sync-status" id="geminiStatus">当前发音：系统自带语音</div>
     </div>
 
     <div class="panel">
@@ -404,6 +416,7 @@
 <script>
   const STORAGE_KEY = 'hangul_cards_v1';
   const CLOUD_URL_KEY = 'hangul_cloud_url';
+  const GEMINI_KEY_STORAGE = 'hangul_gemini_api_key';
   const REVIEW_POS_KEY = 'hangul_review_pos_v1';
   const TIME_ZONE = 'Europe/Paris';
   const POS_LIST = ['名词', '动词', '形容词', '副词', '短语/问候', '其他'];
@@ -435,7 +448,7 @@
     }, 250);
   }
 
-  // ===== 韩文自动转罗马音（含常见音变规则：连音/鼻音化/送气化/ㅎ弱化/收音代表音） =====
+  // ===== 韩文自动转罗马音（含常见音变规则） =====
   const CHO_INIT = ['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
   const JUNG = ['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
   const JONG_CHAR = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
@@ -446,7 +459,6 @@
   };
 
   function hangulToRom(str) {
-    // 1. 拆解成音节对象
     const items = [];
     for (const ch of str) {
       const code = ch.charCodeAt(0);
@@ -462,66 +474,31 @@
         items.push({ type: 'other', char: ch });
       }
     }
-
-    // 2. 应用常用韩语音变规则
     for (let i = 0; i < items.length - 1; i++) {
       const cur = items[i];
       const next = items[i + 1];
       if (cur.type !== 'hangul' || next.type !== 'hangul') continue;
-
       const cJ = cur.jong;
-      const nCho = next.cho; // 0:ㄱ 2:ㄴ 3:ㄷ 6:ㅁ 7:ㅂ 9:ㅅ 11:ㅇ 12:ㅈ 18:ㅎ
-
-      // (a) ㅎ 弱化/脱落（连音到 ㅇ）
-      if (cJ === 'ㅎ' && nCho === 11) {
-        cur.jong = '';
-        continue;
-      }
-      // (b) ㅎ + ㄱ/ㄷ/ㅈ 送气化
+      const nCho = next.cho;
+      if (cJ === 'ㅎ' && nCho === 11) { cur.jong = ''; continue; }
       if (cJ === 'ㅎ' && (nCho === 0 || nCho === 3 || nCho === 12)) {
-        cur.jong = '';
-        next.cho = nCho === 0 ? 15 : nCho === 3 ? 16 : 14; // ㅋ/ㅌ/ㅊ
-        continue;
+        cur.jong = ''; next.cho = nCho === 0 ? 15 : nCho === 3 ? 16 : 14; continue;
       }
-      // (c) ㄱ/ㄷ/ㅂ + ㅎ 送气化
       if ((cJ === 'ㄱ' || cJ === 'ㄷ' || cJ === 'ㅂ') && nCho === 18) {
-        cur.jong = '';
-        next.cho = cJ === 'ㄱ' ? 15 : cJ === 'ㄷ' ? 16 : 17; // ㅋ/ㅌ/ㅍ
-        continue;
+        cur.jong = ''; next.cho = cJ === 'ㄱ' ? 15 : cJ === 'ㄷ' ? 16 : 17; continue;
       }
-      // (d) 鼻音化：收音 ㄱ/ㄲ/ㅋ + ㄴ/ㅁ -> ㅇ
-      if ((cJ === 'ㄱ' || cJ === 'ㄲ' || cJ === 'ㅋ') && (nCho === 2 || nCho === 6)) {
-        cur.jong = 'ㅇ';
-        continue;
-      }
-      // (e) 鼻音化：收音 ㄷ/ㅅ/ㅆ/ㅈ/ㅊ/ㅌ + ㄴ/ㅁ -> ㄴ
-      if (['ㄷ','ㅅ','ㅆ','ㅈ','ㅊ','ㅌ'].includes(cJ) && (nCho === 2 || nCho === 6)) {
-        cur.jong = 'ㄴ';
-        continue;
-      }
-      // (f) 鼻音化：收音 ㅂ/ㅍ + ㄴ/ㅁ -> ㅁ
-      if ((cJ === 'ㅂ' || cJ === 'ㅍ') && (nCho === 2 || nCho === 6)) {
-        cur.jong = 'ㅁ';
-        continue;
-      }
-      // (g) 连音化：普通收音（非 ㅇ）+ ㅇ
+      if ((cJ === 'ㄱ' || cJ === 'ㄲ' || cJ === 'ㅋ') && (nCho === 2 || nCho === 6)) { cur.jong = 'ㅇ'; continue; }
+      if (['ㄷ','ㅅ','ㅆ','ㅈ','ㅊ','ㅌ'].includes(cJ) && (nCho === 2 || nCho === 6)) { cur.jong = 'ㄴ'; continue; }
+      if ((cJ === 'ㅂ' || cJ === 'ㅍ') && (nCho === 2 || nCho === 6)) { cur.jong = 'ㅁ'; continue; }
       if (cJ && cJ !== 'ㅇ' && nCho === 11) {
         const liaisonMap = {
           'ㄱ': 0, 'ㄲ': 1, 'ㄴ': 2, 'ㄷ': 3, 'ㄹ': 5, 'ㅁ': 6,
           'ㅂ': 7, 'ㅅ': 9, 'ㅆ': 10, 'ㅈ': 12, 'ㅊ': 14, 'ㅋ': 15, 'ㅌ': 16, 'ㅍ': 17
         };
-        if (liaisonMap[cJ] !== undefined) {
-          cur.jong = '';
-          next.cho = liaisonMap[cJ];
-        }
+        if (liaisonMap[cJ] !== undefined) { cur.jong = ''; next.cho = liaisonMap[cJ]; }
       }
     }
-
-    // 3. 拼成罗马音
-    return items.map(it => {
-      if (it.type !== 'hangul') return it.char;
-      return CHO_INIT[it.cho] + JUNG[it.jung] + (JONG_ROM[it.jong] || '');
-    }).join('');
+    return items.map(it => it.type !== 'hangul' ? it.char : CHO_INIT[it.cho] + JUNG[it.jung] + (JONG_ROM[it.jong] || '')).join('');
   }
 
   function autoFillRom() {
@@ -554,9 +531,7 @@
     return { reps: nextReps, interval: nextIv, nextMs: nextIv * 86400000, label: `${nextIv}天` };
   }
 
-  function getMasteryScore(w) {
-    return (w.interval || 0) * 10 + (w.reps || 0);
-  }
+  function getMasteryScore(w) { return (w.interval || 0) * 10 + (w.reps || 0); }
 
   function getMasteryBadge(w) {
     const iv = w.interval || 0;
@@ -569,14 +544,8 @@
 
   // ===== 复习分类多选逻辑 =====
   let selectedReviewPos = JSON.parse(localStorage.getItem(REVIEW_POS_KEY) || 'null') || [...POS_LIST];
-
-  function isAllPosSelected() {
-    return selectedReviewPos.length === POS_LIST.length;
-  }
-
-  function saveReviewPos() {
-    localStorage.setItem(REVIEW_POS_KEY, JSON.stringify(selectedReviewPos));
-  }
+  function isAllPosSelected() { return selectedReviewPos.length === POS_LIST.length; }
+  function saveReviewPos() { localStorage.setItem(REVIEW_POS_KEY, JSON.stringify(selectedReviewPos)); }
 
   function selectAllReviewPos() {
     selectedReviewPos = [...POS_LIST];
@@ -586,10 +555,7 @@
   }
 
   function toggleReviewPos(pos) {
-    if (pos === 'ALL') {
-      selectAllReviewPos();
-      return;
-    }
+    if (pos === 'ALL') { selectAllReviewPos(); return; }
     if (isAllPosSelected()) {
       selectedReviewPos = [pos];
     } else if (selectedReviewPos.includes(pos)) {
@@ -629,17 +595,12 @@
 
   function getFilteredDueWords() {
     const now = Date.now();
-    return words.filter(w => {
-      const inPos = selectedReviewPos.includes(w.pos || '其他');
-      const isDue = !w.nextReview || w.nextReview <= now;
-      return inPos && isDue;
-    });
+    return words.filter(w => selectedReviewPos.includes(w.pos || '其他') && (!w.nextReview || w.nextReview <= now));
   }
 
   function updateStats() {
     const due = getFilteredDueWords();
-    const label = isAllPosSelected() ? '今日待复习' : `所选分类待复习`;
-    document.getElementById('dueCount').textContent = `${label}：${due.length}`;
+    document.getElementById('dueCount').textContent = `${isAllPosSelected() ? '今日待复习' : '所选分类待复习'}：${due.length}`;
     document.getElementById('totalCount').textContent = `总词库：${words.length}`;
   }
 
@@ -701,7 +662,24 @@
     document.getElementById('rateButtons').style.visibility = isFlipped ? 'visible' : 'hidden';
   }
 
-  // ===== 优先挑选高质量韩语语音包（Enhanced / Premium / Sora / Yuna） =====
+  // ===== Gemini TTS 语音合成 + 系统语音回退 =====
+  const audioCache = new Map();
+  let currentAudio = null;
+
+  function saveGeminiKey() {
+    const key = document.getElementById('geminiKey').value.trim();
+    localStorage.setItem(GEMINI_KEY_STORAGE, key);
+    document.getElementById('geminiStatus').textContent = key
+      ? '✅ 已保存 Gemini Key，点卡片将优先使用 Gemini 语音'
+      : '当前发音：系统自带语音';
+  }
+
+  function setSoundPlaying(playing) {
+    [document.getElementById('soundIconFront'), document.getElementById('soundIconBack')].forEach(el => {
+      if (el) el.classList.toggle('playing', playing);
+    });
+  }
+
   function pickBestKoreanVoice() {
     if (!('speechSynthesis' in window)) return null;
     const voices = window.speechSynthesis.getVoices().filter(v => (v.lang || '').toLowerCase().startsWith('ko'));
@@ -714,20 +692,75 @@
     );
   }
 
-  function speak(text) {
-    if (!('speechSynthesis' in window)) return alert('当前浏览器不支持语音朗读');
+  function speakFallback(text) {
+    if (!('speechSynthesis' in window)) {
+      setSoundPlaying(false);
+      return alert('当前浏览器不支持语音朗读');
+    }
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ko-KR';
     const bestVoice = pickBestKoreanVoice();
     if (bestVoice) u.voice = bestVoice;
     u.rate = 1.0;
-
-    const icons = [document.getElementById('soundIconFront'), document.getElementById('soundIconBack')];
-    icons.forEach(el => el && el.classList.add('playing'));
-    u.onend = u.onerror = () => icons.forEach(el => el && el.classList.remove('playing'));
-
+    u.onend = u.onerror = () => setSoundPlaying(false);
     window.speechSynthesis.speak(u);
+  }
+
+  async function speak(text) {
+    if (!text) return;
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio = null;
+    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    setSoundPlaying(true);
+
+    const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+    if (!apiKey) {
+      speakFallback(text);
+      return;
+    }
+
+    try {
+      let dataUrl = audioCache.get(text);
+      if (!dataUrl) {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text }] }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: {
+                  languageCode: 'ko-KR',
+                  voiceConfig: {
+                    prebuiltVoiceConfig: { voiceName: 'Kore' }
+                  }
+                }
+              }
+            })
+          }
+        );
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const inlineData = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+        if (!inlineData || !inlineData.data) throw new Error('无音频返回');
+        const mime = inlineData.mimeType || 'audio/wav';
+        dataUrl = `data:${mime};base64,${inlineData.data}`;
+        audioCache.set(text, dataUrl);
+      }
+
+      const audio = new Audio(dataUrl);
+      currentAudio = audio;
+      audio.onended = audio.onerror = () => setSoundPlaying(false);
+      await audio.play();
+    } catch (err) {
+      console.warn('Gemini 语音失败，回退到系统语音:', err);
+      speakFallback(text);
+    }
   }
 
   // ===== 卡片手势：轻点听读音 / 上滑看意思 / 下滑翻回 / 电脑双击翻面 =====
@@ -761,13 +794,9 @@
       card.classList.remove('dragging');
       card.style.transform = '';
 
-      if (deltaY < -45 && !isFlipped) {
-        flipCard(true);
-      } else if (deltaY > 45 && isFlipped) {
-        flipCard(false);
-      } else if (Math.abs(deltaY) < 12) {
-        speak(currentWord.korean);
-      }
+      if (deltaY < -45 && !isFlipped) flipCard(true);
+      else if (deltaY > 45 && isFlipped) flipCard(false);
+      else if (Math.abs(deltaY) < 12) speak(currentWord.korean);
       deltaY = 0;
     });
 
@@ -817,7 +846,6 @@
     alert('已添加到词库！');
   }
 
-  // ===== 编辑单词逻辑 =====
   function openEditModal(id) {
     const w = words.find(item => item.id === id);
     if (!w) return;
@@ -830,9 +858,7 @@
     document.getElementById('editModal').classList.add('show');
   }
 
-  function closeEditModal() {
-    document.getElementById('editModal').classList.remove('show');
-  }
+  function closeEditModal() { document.getElementById('editModal').classList.remove('show'); }
 
   function saveEdit() {
     const id = document.getElementById('editId').value;
@@ -873,11 +899,8 @@
       return matchKw && matchPos;
     });
 
-    if (sortOrder === 'mastery_desc') {
-      filtered.sort((a, b) => getMasteryScore(b) - getMasteryScore(a));
-    } else if (sortOrder === 'mastery_asc') {
-      filtered.sort((a, b) => getMasteryScore(a) - getMasteryScore(b));
-    }
+    if (sortOrder === 'mastery_desc') filtered.sort((a, b) => getMasteryScore(b) - getMasteryScore(a));
+    else if (sortOrder === 'mastery_asc') filtered.sort((a, b) => getMasteryScore(a) - getMasteryScore(b));
 
     if (!filtered.length) {
       listEl.innerHTML = '<div style="color:var(--muted); font-size:13px; padding:16px 0; text-align:center;">没有找到匹配的单词</div>';
@@ -982,6 +1005,11 @@
   document.getElementById('cloudUrl').value = localStorage.getItem(CLOUD_URL_KEY) || '';
   if (localStorage.getItem(CLOUD_URL_KEY)) {
     document.getElementById('syncStatus').textContent = '已配置云端地址，点「从云端拉取」即可同步';
+  }
+  const savedGeminiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+  document.getElementById('geminiKey').value = savedGeminiKey;
+  if (savedGeminiKey) {
+    document.getElementById('geminiStatus').textContent = '✅ 已保存 Gemini Key，点卡片将优先使用 Gemini 语音';
   }
   renderReviewPosChips();
   loadNextCard();
