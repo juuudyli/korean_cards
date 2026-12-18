@@ -2,7 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -20,6 +22,7 @@
       --warn: #f59e0b;
       --ok: #10b981;
       --easy: #3b82f6;
+      --nav-bg: rgba(255, 255, 255, 0.88);
     }
     [data-theme="dark"] {
       --bg: #0f172a;
@@ -29,6 +32,7 @@
       --primary: #6366f1;
       --primary-light: #312e81;
       --border: #334155;
+      --nav-bg: rgba(30, 41, 59, 0.88);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -38,7 +42,8 @@
     }
     header {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+      background: var(--card); border-bottom: 1px solid var(--border);
       position: sticky; top: 0; z-index: 10;
     }
     header h1 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 6px; }
@@ -46,7 +51,10 @@
       background: none; border: 1px solid var(--border); color: var(--text);
       border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer;
     }
-    main { flex: 1; padding: 16px; max-width: 520px; width: 100%; margin: 0 auto; padding-bottom: 84px; }
+    main {
+      flex: 1; padding: 16px; max-width: 520px; width: 100%; margin: 0 auto;
+      padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
@@ -144,16 +152,49 @@
     .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
     .modal-actions button { flex: 1; margin-top: 0; }
 
-    /* 底部导航 */
+    /* 底部悬浮导航（彻底避开 iPhone 上滑指示条） */
     nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
-      border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 env(safe-area-inset-bottom, 8px);
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      width: calc(100% - 32px);
+      max-width: 460px;
+      background: var(--nav-bg);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+      display: flex;
+      justify-content: space-between;
+      padding: 6px;
+      gap: 6px;
+      z-index: 50;
     }
     nav button {
-      background: none; border: none; color: var(--muted); font-size: 12px;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 16px;
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-radius: 16px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 8px 6px;
+      transition: all 0.2s ease;
     }
-    nav button.active { color: var(--primary); font-weight: 600; }
+    nav button .nav-icon { font-size: 18px; line-height: 1; }
+    nav button.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
     .sync-status { font-size: 12px; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
@@ -320,9 +361,9 @@
 </div>
 
 <nav>
-  <button class="active" data-tab="review" onclick="switchTab('review')"><span>🧠</span><span>复习</span></button>
-  <button data-tab="add" onclick="switchTab('add')"><span>➕</span><span>录入</span></button>
-  <button data-tab="list" onclick="switchTab('list')"><span>📚</span><span>词库/同步</span></button>
+  <button class="active" data-tab="review" onclick="switchTab('review')"><span class="nav-icon">🧠</span><span>复习</span></button>
+  <button data-tab="add" onclick="switchTab('add')"><span class="nav-icon">➕</span><span>录入</span></button>
+  <button data-tab="list" onclick="switchTab('list')"><span class="nav-icon">📚</span><span>词库/同步</span></button>
 </nav>
 
 <script>
