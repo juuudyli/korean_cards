@@ -61,7 +61,7 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    /* 复习页分类多选标签 */
+    /* 分类多选标签 */
     .pos-chips {
       display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
     }
@@ -133,6 +133,15 @@
     .btn-good { background: var(--ok); }
     .btn-easy { background: var(--easy); }
 
+    /* 抽背页按钮 */
+    .quiz-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
+    .quiz-actions button {
+      border: none; border-radius: 12px; padding: 13px 10px;
+      font-weight: 600; font-size: 15px; cursor: pointer;
+    }
+    .btn-shuffle { background: var(--card); color: var(--text); border: 1px solid var(--border) !important; }
+    .btn-next { background: var(--primary); color: #fff; }
+
     /* 表单与列表 */
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
     label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
@@ -185,14 +194,14 @@
     .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
     .modal-actions button { flex: 1; margin-top: 0; }
 
-    /* 底部悬浮导航 */
+    /* 底部悬浮导航（4 项） */
     nav {
       position: fixed;
       left: 50%;
       transform: translateX(-50%);
       bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-      width: calc(100% - 32px);
-      max-width: 460px;
+      width: calc(100% - 24px);
+      max-width: 480px;
       background: var(--nav-bg);
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
@@ -202,7 +211,7 @@
       display: flex;
       justify-content: space-between;
       padding: 6px;
-      gap: 6px;
+      gap: 4px;
       z-index: 50;
     }
     nav button {
@@ -211,7 +220,7 @@
       border: none;
       border-radius: 16px;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 500;
       display: flex;
       flex-direction: column;
@@ -219,7 +228,7 @@
       justify-content: center;
       gap: 3px;
       cursor: pointer;
-      padding: 8px 6px;
+      padding: 8px 4px;
       transition: all 0.2s ease;
     }
     nav button .nav-icon { font-size: 18px; line-height: 1; }
@@ -281,15 +290,60 @@
     <div id="emptyReview" class="panel" style="display:none; text-align:center; padding:40px 20px;">
       <div style="font-size:40px; margin-bottom:10px;">🎉</div>
       <div style="font-size:17px; font-weight:600;" id="emptyReviewTitle">今日任务已完成！</div>
-      <p style="font-size:13px; color:var(--muted);" id="emptyReviewDesc">去「录入」添加新单词，或者点上方标签切换其他词性继续复习。</p>
+      <p style="font-size:13px; color:var(--muted);" id="emptyReviewDesc">去「抽背」随机巩固，或点上方标签切换其他词性。</p>
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
         <button class="secondary-btn" onclick="selectAllReviewPos()">复习全部词性</button>
+        <button class="secondary-btn" onclick="switchTab('quiz')">🎲 去抽背</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 抽背页（不按到期时间，随时随机抽词） -->
+  <section id="tab-quiz" class="tab-pane">
+    <div class="pos-chips" id="quizPosChips"></div>
+
+    <div class="stats-bar">
+      <span id="quizProgress">抽背进度：0 / 0</span>
+      <span id="quizPoolCount">候选词：0</span>
+    </div>
+
+    <div id="quizContainer">
+      <div class="card-scene" id="quizScene">
+        <div class="card-inner" id="quizCard">
+          <div class="card-face card-front">
+            <span class="badge" id="qFrontPos">词性</span>
+            <div class="word-kr" id="qFrontWord">안녕하세요</div>
+            <span class="sound-pulse" id="qSoundIconFront">🔊</span>
+          </div>
+          <div class="card-face card-back">
+            <span class="badge" id="qBackPos">词性</span>
+            <div class="word-kr" id="qBackWord" style="font-size:28px; margin:2px 0;">안녕하세요</div>
+            <span class="sound-pulse" id="qSoundIconBack" style="margin: 2px 0 6px; font-size:18px;">🔊</span>
+            <div class="word-rom" id="qBackRom">annyeonghaseyo</div>
+            <div class="word-meaning" id="qBackMeaning">你好</div>
+            <div class="example-box" id="qBackExample" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn-shuffle" onclick="shuffleQuizPool()">🔀 重新洗牌</button>
+        <button class="btn-next" onclick="nextQuizCard()">换一个 ↻</button>
+      </div>
+    </div>
+
+    <div id="emptyQuiz" class="panel" style="display:none; text-align:center; padding:40px 20px;">
+      <div style="font-size:40px; margin-bottom:10px;">📭</div>
+      <div style="font-size:17px; font-weight:600;">所选词性下暂无单词</div>
+      <p style="font-size:13px; color:var(--muted);">点上方标签切换其他词性，或去「录入」添加新单词。</p>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button class="secondary-btn" onclick="selectAllQuizPos()">抽背全部词性</button>
         <button class="secondary-btn" onclick="switchTab('add')">+ 录入新单词</button>
       </div>
     </div>
   </section>
 
-  <!-- 2. 录入单词页 -->
+  <!-- 3. 录入单词页 -->
   <section id="tab-add" class="tab-pane">
     <div class="panel">
       <h3 style="margin-top:0;">录入韩语单词</h3>
@@ -314,16 +368,16 @@
     </div>
   </section>
 
-  <!-- 3. 词库与同步页 -->
+  <!-- 4. 词库与同步页 -->
   <section id="tab-list" class="tab-pane">
     <div class="panel">
       <h3 style="margin-top:0;">云端备份与同步</h3>
       <p style="font-size:13px; color:var(--muted); margin:4px 0 12px;">
-        平时数据自动存在当前浏览器；如需跨设备同步或防止清缓存丢失，可随时导出备份，或在下方填入你的 Firebase 网址开启自动云同步。
+        平时数据自动存在当前浏览器；如需跨设备同步或导入新词表，可随时导出/导入 JSON（支持「合并追加」避免覆盖旧词）。
       </p>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="secondary-btn" onclick="exportJSON()">📤 导出 JSON 备份</button>
-        <button class="secondary-btn" onclick="document.getElementById('importFile').click()">📥 导入 JSON 恢复</button>
+        <button class="secondary-btn" onclick="document.getElementById('importFile').click()">📥 导入 JSON 词表</button>
         <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
       </div>
       <div style="margin-top:12px;">
@@ -413,6 +467,7 @@
 
 <nav>
   <button class="active" data-tab="review" onclick="switchTab('review')"><span class="nav-icon">🧠</span><span>复习</span></button>
+  <button data-tab="quiz" onclick="switchTab('quiz')"><span class="nav-icon">🎲</span><span>抽背</span></button>
   <button data-tab="add" onclick="switchTab('add')"><span class="nav-icon">➕</span><span>录入</span></button>
   <button data-tab="list" onclick="switchTab('list')"><span class="nav-icon">📚</span><span>词库/同步</span></button>
 </nav>
@@ -422,6 +477,7 @@
   const CLOUD_URL_KEY = 'hangul_cloud_url';
   const GEMINI_KEY_STORAGE = 'hangul_gemini_api_key';
   const REVIEW_POS_KEY = 'hangul_review_pos_v1';
+  const QUIZ_POS_KEY = 'hangul_quiz_pos_v1';
   const TIME_ZONE = 'Europe/Paris';
   const POS_LIST = ['名词', '动词', '形容词', '副词', '短语/问候', '其他'];
 
@@ -600,15 +656,12 @@
   // ===== 本地防输错字提醒（零延迟、零额度消耗） =====
   function checkKoreanInput(korean, excludeId = null) {
     const warnings = [];
-    // 1. 散落未拼完整的韩文字母（兼容字母/子母）
     if (/[\u1100-\u11FF\u3130-\u318F]/.test(korean)) {
       warnings.push('• 检测到未拼完整的韩文字母（如 ㄱ、ㅏ 等），可能是输入法没拼完');
     }
-    // 2. 混入了英文或中文汉字
     if (/[A-Za-z\u4E00-\u9FFF]/.test(korean)) {
       warnings.push('• 韩文单词里混入了英文或中文字符');
     }
-    // 3. 词库重复单词检查
     const dup = words.find(w => w.korean === korean && w.id !== excludeId);
     if (dup) {
       warnings.push(`• 词库里已经存在「${dup.korean}」（意思：${dup.meaning}）`);
@@ -647,7 +700,7 @@
     return { label: '新词', cls: 'm-new' };
   }
 
-  // ===== 复习分类多选逻辑 =====
+  // ===== 复习页分类多选逻辑 =====
   let selectedReviewPos = JSON.parse(localStorage.getItem(REVIEW_POS_KEY) || 'null') || [...POS_LIST];
   function isAllPosSelected() { return selectedReviewPos.length === POS_LIST.length; }
   function saveReviewPos() { localStorage.setItem(REVIEW_POS_KEY, JSON.stringify(selectedReviewPos)); }
@@ -674,6 +727,106 @@
     let html = `<button class="pos-chip ${allActive ? 'active' : ''}" onclick="toggleReviewPos('ALL')">全部</button>`;
     html += POS_LIST.map(pos => `<button class="pos-chip ${!allActive && selectedReviewPos.includes(pos) ? 'active' : ''}" onclick="toggleReviewPos('${pos}')">${pos}</button>`).join('');
     container.innerHTML = html;
+  }
+
+  // ===== 抽背页分类多选 + 随机洗牌逻辑 =====
+  let selectedQuizPos = JSON.parse(localStorage.getItem(QUIZ_POS_KEY) || 'null') || [...POS_LIST];
+  let quizDeck = [];
+  let quizIndex = 0;
+  let currentQuizWord = null;
+  let isQuizFlipped = false;
+
+  function isAllQuizPosSelected() { return selectedQuizPos.length === POS_LIST.length; }
+  function saveQuizPos() { localStorage.setItem(QUIZ_POS_KEY, JSON.stringify(selectedQuizPos)); }
+
+  function selectAllQuizPos() {
+    selectedQuizPos = [...POS_LIST];
+    saveQuizPos(); renderQuizPosChips(); shuffleQuizPool();
+  }
+
+  function toggleQuizPos(pos) {
+    if (pos === 'ALL') { selectAllQuizPos(); return; }
+    if (isAllQuizPosSelected()) selectedQuizPos = [pos];
+    else if (selectedQuizPos.includes(pos)) {
+      selectedQuizPos = selectedQuizPos.filter(p => p !== pos);
+      if (selectedQuizPos.length === 0) selectedQuizPos = [...POS_LIST];
+    } else selectedQuizPos.push(pos);
+    saveQuizPos(); renderQuizPosChips(); shuffleQuizPool();
+  }
+
+  function renderQuizPosChips() {
+    const container = document.getElementById('quizPosChips');
+    if (!container) return;
+    const allActive = isAllQuizPosSelected();
+    let html = `<button class="pos-chip ${allActive ? 'active' : ''}" onclick="toggleQuizPos('ALL')">全部</button>`;
+    html += POS_LIST.map(pos => `<button class="pos-chip ${!allActive && selectedQuizPos.includes(pos) ? 'active' : ''}" onclick="toggleQuizPos('${pos}')">${pos}</button>`).join('');
+    container.innerHTML = html;
+  }
+
+  function shuffleArray(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function shuffleQuizPool() {
+    const pool = words.filter(w => selectedQuizPos.includes(w.pos || '其他'));
+    quizDeck = shuffleArray(pool);
+    quizIndex = 0;
+    renderQuizCard();
+  }
+
+  function nextQuizCard() {
+    if (quizDeck.length === 0) { shuffleQuizPool(); return; }
+    quizIndex++;
+    if (quizIndex >= quizDeck.length) {
+      quizDeck = shuffleArray(quizDeck);
+      quizIndex = 0;
+    }
+    renderQuizCard();
+  }
+
+  function renderQuizCard() {
+    document.getElementById('quizPoolCount').textContent = `候选词：${quizDeck.length}`;
+    if (quizDeck.length === 0) {
+      document.getElementById('quizContainer').style.display = 'none';
+      document.getElementById('emptyQuiz').style.display = 'block';
+      document.getElementById('quizProgress').textContent = '抽背进度：0 / 0';
+      currentQuizWord = null;
+      return;
+    }
+    document.getElementById('quizContainer').style.display = 'block';
+    document.getElementById('emptyQuiz').style.display = 'none';
+    document.getElementById('quizProgress').textContent = `抽背进度：${quizIndex + 1} / ${quizDeck.length}`;
+
+    currentQuizWord = quizDeck[quizIndex];
+    isQuizFlipped = false;
+    const card = document.getElementById('quizCard');
+    card.classList.remove('flipped', 'dragging');
+    card.style.transform = '';
+
+    document.getElementById('qFrontPos').textContent = currentQuizWord.pos || '单词';
+    document.getElementById('qBackPos').textContent = currentQuizWord.pos || '单词';
+    document.getElementById('qFrontWord').textContent = currentQuizWord.korean;
+    document.getElementById('qBackWord').textContent = currentQuizWord.korean;
+    document.getElementById('qBackRom').textContent = currentQuizWord.rom || '';
+    document.getElementById('qBackMeaning').textContent = currentQuizWord.meaning;
+
+    const exEl = document.getElementById('qBackExample');
+    const exText = (currentQuizWord.example || '').trim();
+    if (exText) { exEl.textContent = exText; exEl.style.display = 'block'; }
+    else { exEl.textContent = ''; exEl.style.display = 'none'; }
+  }
+
+  function flipQuizCard(forceState) {
+    if (!currentQuizWord) return;
+    isQuizFlipped = typeof forceState === 'boolean' ? forceState : !isQuizFlipped;
+    const card = document.getElementById('quizCard');
+    card.style.transform = '';
+    card.classList.toggle('flipped', isQuizFlipped);
   }
 
   // ===== 核心逻辑与存储 =====
@@ -704,6 +857,7 @@
     document.getElementById(`tab-${tab}`).classList.add('active');
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     if (tab === 'review') { renderReviewPosChips(); loadNextCard(); }
+    if (tab === 'quiz') { renderQuizPosChips(); if (quizDeck.length === 0) shuffleQuizPool(); else renderQuizCard(); }
     if (tab === 'list') { renderList(); updateCacheStatus(); }
   }
 
@@ -765,7 +919,9 @@
   }
 
   function setSoundState(state) {
-    [document.getElementById('soundIconFront'), document.getElementById('soundIconBack')].forEach(el => {
+    const ids = ['soundIconFront', 'soundIconBack', 'qSoundIconFront', 'qSoundIconBack'];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
       if (!el) return;
       el.textContent = state === 'loading' ? '⏳' : '🔊';
       el.classList.toggle('playing', state === 'playing' || state === 'loading');
@@ -871,14 +1027,15 @@
     }
   }
 
-  // ===== 卡片手势 =====
-  (function initCardGestures() {
-    const scene = document.getElementById('cardScene');
-    const card = document.getElementById('flashcard');
+  // ===== 通用卡片手势绑定（复习页 + 抽背页共用） =====
+  function bindCardGestures(sceneId, cardId, getWord, getFlipped, setFlipped) {
+    const scene = document.getElementById(sceneId);
+    const card = document.getElementById(cardId);
+    if (!scene || !card) return;
     let startY = 0, deltaY = 0, dragging = false, clickTimer = null, lastTouchTime = 0;
 
     scene.addEventListener('touchstart', e => {
-      if (!currentWord || e.touches.length !== 1) return;
+      if (!getWord() || e.touches.length !== 1) return;
       startY = e.touches[0].clientY; deltaY = 0; dragging = true; card.classList.add('dragging');
     }, { passive: true });
 
@@ -886,24 +1043,27 @@
       if (!dragging) return;
       deltaY = e.touches[0].clientY - startY;
       const clamped = Math.max(-90, Math.min(90, deltaY));
-      card.style.transform = `translateY(${clamped * 0.45}px) rotateY(${isFlipped ? 180 : 0}deg)`;
+      card.style.transform = `translateY(${clamped * 0.45}px) rotateY(${getFlipped() ? 180 : 0}deg)`;
     }, { passive: true });
 
     scene.addEventListener('touchend', () => {
       if (!dragging) return;
       dragging = false; lastTouchTime = Date.now(); card.classList.remove('dragging'); card.style.transform = '';
-      if (deltaY < -45 && !isFlipped) flipCard(true);
-      else if (deltaY > 45 && isFlipped) flipCard(false);
-      else if (Math.abs(deltaY) < 12) speak(currentWord.korean);
+      if (deltaY < -45 && !getFlipped()) setFlipped(true);
+      else if (deltaY > 45 && getFlipped()) setFlipped(false);
+      else if (Math.abs(deltaY) < 12) speak(getWord().korean);
       deltaY = 0;
     });
 
     scene.addEventListener('click', () => {
-      if (Date.now() - lastTouchTime < 500 || !currentWord) return;
-      if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; flipCard(); }
-      else clickTimer = setTimeout(() => { clickTimer = null; speak(currentWord.korean); }, 230);
+      if (Date.now() - lastTouchTime < 500 || !getWord()) return;
+      if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; setFlipped(); }
+      else clickTimer = setTimeout(() => { clickTimer = null; speak(getWord().korean); }, 230);
     });
-  })();
+  }
+
+  bindCardGestures('cardScene', 'flashcard', () => currentWord, () => isFlipped, flipCard);
+  bindCardGestures('quizScene', 'quizCard', () => currentQuizWord, () => isQuizFlipped, flipQuizCard);
 
   function rateWord(q) {
     if (!currentWord) return;
@@ -922,7 +1082,7 @@
     const pos = document.getElementById('inPos').value;
     const example = document.getElementById('inExample').value.trim();
     if (!korean || !meaning) return alert('请至少填写「韩文单词」和「意思」');
-    if (!checkKoreanInput(korean)) return; // 本地防输错字检查
+    if (!checkKoreanInput(korean)) return;
 
     words.unshift({ id: Date.now().toString(), korean, rom, meaning, pos, example, reps: 0, interval: 0, ease: 2.5, nextReview: 0 });
     saveLocal();
@@ -955,13 +1115,13 @@
     const pos = document.getElementById('editPos').value;
     const example = document.getElementById('editExample').value.trim();
     if (!korean || !meaning) return alert('请至少填写「韩文单词」和「意思」');
-    if (!checkKoreanInput(korean, id)) return; // 本地防输错字检查（排除自身）
+    if (!checkKoreanInput(korean, id)) return;
 
     const idx = words.findIndex(item => item.id === id);
     if (idx !== -1) {
       const oldKorean = words[idx].korean;
       if (oldKorean && oldKorean !== korean) {
-        idbDeleteAudio(oldKorean); // 改了拼写后顺便清掉旧拼写的缓存
+        idbDeleteAudio(oldKorean);
       }
       words[idx] = { ...words[idx], korean, rom, meaning, pos, example };
       saveLocal(); renderList(); closeEditModal();
@@ -972,8 +1132,9 @@
     const target = words.find(w => w.id === id);
     if (!target) return;
     if (!confirm(`确定删除「${target.korean}」吗？它的本地语音缓存也会一并删除。`)) return;
-    idbDeleteAudio(target.korean); // 删词时联动删除该词的本地语音缓存
+    idbDeleteAudio(target.korean);
     words = words.filter(w => w.id !== id);
+    quizDeck = quizDeck.filter(w => w.id !== id);
     saveLocal();
     renderList();
   }
@@ -1034,9 +1195,35 @@
       try {
         const data = JSON.parse(ev.target.result);
         if (!Array.isArray(data)) throw new Error();
-        words = data; saveLocal(); renderList();
-        alert(`成功导入 ${words.length} 个单词！`);
+        const merge = confirm(`检测到 ${data.length} 个单词。\n\n点「确定」= 合并追加到现有词库（自动跳过重复词，推荐）\n点「取消」= 完全覆盖现有词库`);
+        if (merge) {
+          const existingSet = new Set(words.map(w => w.korean));
+          let added = 0;
+          data.forEach((item, idx) => {
+            if (!item || !item.korean || !item.meaning || existingSet.has(item.korean)) return;
+            existingSet.add(item.korean);
+            words.push({
+              id: item.id || `${Date.now()}_${idx}`,
+              korean: String(item.korean).trim(),
+              rom: item.rom || hangulToRom(String(item.korean).trim()),
+              meaning: String(item.meaning).trim(),
+              pos: POS_LIST.includes(item.pos) ? item.pos : '其他',
+              example: item.example || '',
+              reps: item.reps || 0,
+              interval: item.interval || 0,
+              ease: item.ease || 2.5,
+              nextReview: item.nextReview || 0
+            });
+            added++;
+          });
+          saveLocal(); renderList();
+          alert(`合并完成！新增了 ${added} 个新单词，跳过了重复词。`);
+        } else {
+          words = data; saveLocal(); renderList();
+          alert(`覆盖导入成功，当前共 ${words.length} 个单词！`);
+        }
       } catch { alert('文件格式不对，请选择导出的 .json 备份文件。'); }
+      e.target.value = '';
     };
     reader.readAsText(file);
   }
@@ -1094,6 +1281,7 @@
   }
   updateCacheStatus();
   renderReviewPosChips();
+  renderQuizPosChips();
   loadNextCard();
 </script>
 </body>
