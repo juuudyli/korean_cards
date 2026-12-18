@@ -83,6 +83,19 @@
       font-weight: 600;
     }
 
+    /* 抽背设置条 */
+    .quiz-config {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .quiz-config select {
+      width: auto; flex: 1; min-width: 110px; padding: 7px 10px; font-size: 13px;
+      border-radius: 10px; background: var(--card);
+    }
+    .quiz-config button {
+      padding: 7px 12px; font-size: 13px; font-weight: 600;
+      border-radius: 10px; border: none; background: var(--primary); color: #fff; cursor: pointer;
+    }
+
     /* 3D 手势卡片 */
     .stats-bar { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
     .card-scene {
@@ -133,14 +146,28 @@
     .btn-good { background: var(--ok); }
     .btn-easy { background: var(--easy); }
 
-    /* 抽背页按钮 */
-    .quiz-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
+    /* 抽背页 会 / 不会 按钮 */
+    .quiz-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .quiz-actions button {
-      border: none; border-radius: 12px; padding: 13px 10px;
-      font-weight: 600; font-size: 15px; cursor: pointer;
+      border: none; border-radius: 14px; padding: 14px 10px; color: #fff;
+      font-weight: 700; font-size: 16px; cursor: pointer;
     }
-    .btn-shuffle { background: var(--card); color: var(--text); border: 1px solid var(--border) !important; }
-    .btn-next { background: var(--primary); color: #fff; }
+    .btn-miss { background: var(--danger); }
+    .btn-know { background: var(--ok); }
+
+    /* 抽背成绩单 */
+    .quiz-score {
+      font-size: 42px; font-weight: 800; color: var(--primary); margin: 6px 0;
+    }
+    .miss-list {
+      text-align: left; margin-top: 14px; max-height: 220px; overflow-y: auto;
+      border-top: 1px solid var(--border); padding-top: 8px;
+    }
+    .miss-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px;
+    }
+    .miss-item:last-child { border-bottom: none; }
 
     /* 表单与列表 */
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
@@ -290,7 +317,7 @@
     <div id="emptyReview" class="panel" style="display:none; text-align:center; padding:40px 20px;">
       <div style="font-size:40px; margin-bottom:10px;">🎉</div>
       <div style="font-size:17px; font-weight:600;" id="emptyReviewTitle">今日任务已完成！</div>
-      <p style="font-size:13px; color:var(--muted);" id="emptyReviewDesc">去「抽背」随机巩固，或点上方标签切换其他词性。</p>
+      <p style="font-size:13px; color:var(--muted);" id="emptyReviewDesc">去「抽背」按组测验巩固，或点上方标签切换其他词性。</p>
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
         <button class="secondary-btn" onclick="selectAllReviewPos()">复习全部词性</button>
         <button class="secondary-btn" onclick="switchTab('quiz')">🎲 去抽背</button>
@@ -298,13 +325,28 @@
     </div>
   </section>
 
-  <!-- 2. 抽背页（不按到期时间，随时随机抽词） -->
+  <!-- 2. 抽背页（定量分组 + 会/不会记录 + 错词结算与重测） -->
   <section id="tab-quiz" class="tab-pane">
     <div class="pos-chips" id="quizPosChips"></div>
 
+    <div class="quiz-config">
+      <select id="quizSize" onchange="startQuizRound()">
+        <option value="5">抽 5 个</option>
+        <option value="10" selected>抽 10 个</option>
+        <option value="20">抽 20 个</option>
+        <option value="30">抽 30 个</option>
+        <option value="0">全部抽背</option>
+      </select>
+      <select id="quizMode" onchange="startQuizRound()">
+        <option value="weak_first">优先不熟</option>
+        <option value="random">全部随机</option>
+      </select>
+      <button onclick="startQuizRound()">重新抽</button>
+    </div>
+
     <div class="stats-bar">
-      <span id="quizProgress">抽背进度：0 / 0</span>
-      <span id="quizPoolCount">候选词：0</span>
+      <span id="quizProgress">本组：0 / 0</span>
+      <span id="quizScoreBar">会 0 · 不会 0</span>
     </div>
 
     <div id="quizContainer">
@@ -327,9 +369,21 @@
       </div>
 
       <div class="quiz-actions">
-        <button class="btn-shuffle" onclick="shuffleQuizPool()">🔀 重新洗牌</button>
-        <button class="btn-next" onclick="nextQuizCard()">换一个 ↻</button>
+        <button class="btn-miss" onclick="answerQuiz(false)">❌ 不会</button>
+        <button class="btn-know" onclick="answerQuiz(true)">✅ 会了</button>
       </div>
+    </div>
+
+    <!-- 抽背本组结算单 -->
+    <div id="quizSummary" class="panel" style="display:none; text-align:center; padding:26px 18px;">
+      <div style="font-size:14px; color:var(--muted);">本组抽背完成！</div>
+      <div class="quiz-score" id="quizAccuracy">100%</div>
+      <div style="font-size:14px; margin-bottom:14px;" id="quizSummaryText">会 10 个 · 不会 0 个</div>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button class="secondary-btn" id="retryMissBtn" onclick="retryMissedQuiz()" style="color:var(--danger); border-color:var(--danger);">🔁 重测错词</button>
+        <button class="primary-btn" style="width:auto; margin:0; padding:8px 18px;" onclick="startQuizRound()">🎲 再抽一组</button>
+      </div>
+      <div class="miss-list" id="quizMissList" style="display:none;"></div>
     </div>
 
     <div id="emptyQuiz" class="panel" style="display:none; text-align:center; padding:40px 20px;">
@@ -653,7 +707,7 @@
     document.getElementById('editRom').value = val ? hangulToRom(val) : '';
   }
 
-  // ===== 本地防输错字提醒（零延迟、零额度消耗） =====
+  // ===== 本地防输错字提醒 =====
   function checkKoreanInput(korean, excludeId = null) {
     const warnings = [];
     if (/[\u1100-\u11FF\u3130-\u318F]/.test(korean)) {
@@ -729,10 +783,12 @@
     container.innerHTML = html;
   }
 
-  // ===== 抽背页分类多选 + 随机洗牌逻辑 =====
+  // ===== 科学抽背页逻辑（定量分组 + 优先不熟 + 会/不会 + 错词重测） =====
   let selectedQuizPos = JSON.parse(localStorage.getItem(QUIZ_POS_KEY) || 'null') || [...POS_LIST];
   let quizDeck = [];
   let quizIndex = 0;
+  let quizKnowCount = 0;
+  let quizMissedWords = [];
   let currentQuizWord = null;
   let isQuizFlipped = false;
 
@@ -741,7 +797,7 @@
 
   function selectAllQuizPos() {
     selectedQuizPos = [...POS_LIST];
-    saveQuizPos(); renderQuizPosChips(); shuffleQuizPool();
+    saveQuizPos(); renderQuizPosChips(); startQuizRound();
   }
 
   function toggleQuizPos(pos) {
@@ -751,7 +807,7 @@
       selectedQuizPos = selectedQuizPos.filter(p => p !== pos);
       if (selectedQuizPos.length === 0) selectedQuizPos = [...POS_LIST];
     } else selectedQuizPos.push(pos);
-    saveQuizPos(); renderQuizPosChips(); shuffleQuizPool();
+    saveQuizPos(); renderQuizPosChips(); startQuizRound();
   }
 
   function renderQuizPosChips() {
@@ -772,35 +828,106 @@
     return a;
   }
 
-  function shuffleQuizPool() {
-    const pool = words.filter(w => selectedQuizPos.includes(w.pos || '其他'));
-    quizDeck = shuffleArray(pool);
+  function startQuizRound(customPool = null) {
+    let pool;
+    if (customPool) {
+      pool = shuffleArray(customPool);
+    } else {
+      const filtered = words.filter(w => selectedQuizPos.includes(w.pos || '其他'));
+      const mode = document.getElementById('quizMode').value;
+      const size = parseInt(document.getElementById('quizSize').value, 10) || 0;
+
+      if (mode === 'weak_first') {
+        // 先打乱同分项，再按熟练度从低到高排序，取前 size 个后再打乱
+        const shuffled = shuffleArray(filtered);
+        shuffled.sort((a, b) => getMasteryScore(a) - getMasteryScore(b));
+        pool = shuffleArray(size > 0 ? shuffled.slice(0, size) : shuffled);
+      } else {
+        const shuffled = shuffleArray(filtered);
+        pool = size > 0 ? shuffled.slice(0, size) : shuffled;
+      }
+    }
+
+    quizDeck = pool;
     quizIndex = 0;
+    quizKnowCount = 0;
+    quizMissedWords = [];
+    document.getElementById('quizSummary').style.display = 'none';
     renderQuizCard();
   }
 
-  function nextQuizCard() {
-    if (quizDeck.length === 0) { shuffleQuizPool(); return; }
+  function retryMissedQuiz() {
+    if (!quizMissedWords.length) { startQuizRound(); return; }
+    startQuizRound(quizMissedWords);
+  }
+
+  function answerQuiz(known) {
+    if (!currentQuizWord) return;
+    if (known) {
+      quizKnowCount++;
+    } else {
+      quizMissedWords.push(currentQuizWord);
+    }
     quizIndex++;
     if (quizIndex >= quizDeck.length) {
-      quizDeck = shuffleArray(quizDeck);
-      quizIndex = 0;
+      showQuizSummary();
+    } else {
+      renderQuizCard();
     }
-    renderQuizCard();
+  }
+
+  function showQuizSummary() {
+    document.getElementById('quizContainer').style.display = 'none';
+    document.getElementById('emptyQuiz').style.display = 'none';
+    document.getElementById('quizSummary').style.display = 'block';
+
+    const total = quizDeck.length;
+    const missCount = quizMissedWords.length;
+    const pct = total > 0 ? Math.round((quizKnowCount / total) * 100) : 0;
+
+    document.getElementById('quizProgress').textContent = `本组完成：${total} / ${total}`;
+    document.getElementById('quizScoreBar').textContent = `会 ${quizKnowCount} · 不会 ${missCount}`;
+    document.getElementById('quizAccuracy').textContent = `${pct}%`;
+    document.getElementById('quizSummaryText').textContent = `会 ${quizKnowCount} 个 · 不会 ${missCount} 个`;
+
+    const retryBtn = document.getElementById('retryMissBtn');
+    const missListEl = document.getElementById('quizMissList');
+    if (missCount > 0) {
+      retryBtn.style.display = 'inline-block';
+      retryBtn.textContent = `🔁 重测错词 (${missCount})`;
+      missListEl.style.display = 'block';
+      missListEl.innerHTML = quizMissedWords.map(w => `
+        <div class="miss-item">
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:700; font-size:15px;">${w.korean}</div>
+            <div style="font-size:12px; color:var(--muted);">${w.rom ? w.rom + ' · ' : ''}${w.meaning}</div>
+          </div>
+          <button class="secondary-btn" onclick="speak('${w.korean.replace(/'/g, "\\'")}')">🔊</button>
+        </div>
+      `).join('');
+    } else {
+      retryBtn.style.display = 'none';
+      missListEl.style.display = 'none';
+      missListEl.innerHTML = '';
+    }
+    currentQuizWord = null;
   }
 
   function renderQuizCard() {
-    document.getElementById('quizPoolCount').textContent = `候选词：${quizDeck.length}`;
-    if (quizDeck.length === 0) {
+    const total = quizDeck.length;
+    document.getElementById('quizScoreBar').textContent = `会 ${quizKnowCount} · 不会 ${quizMissedWords.length}`;
+    if (total === 0) {
       document.getElementById('quizContainer').style.display = 'none';
+      document.getElementById('quizSummary').style.display = 'none';
       document.getElementById('emptyQuiz').style.display = 'block';
-      document.getElementById('quizProgress').textContent = '抽背进度：0 / 0';
+      document.getElementById('quizProgress').textContent = '本组：0 / 0';
       currentQuizWord = null;
       return;
     }
     document.getElementById('quizContainer').style.display = 'block';
+    document.getElementById('quizSummary').style.display = 'none';
     document.getElementById('emptyQuiz').style.display = 'none';
-    document.getElementById('quizProgress').textContent = `抽背进度：${quizIndex + 1} / ${quizDeck.length}`;
+    document.getElementById('quizProgress').textContent = `本组：${quizIndex + 1} / ${total}`;
 
     currentQuizWord = quizDeck[quizIndex];
     isQuizFlipped = false;
@@ -857,7 +984,10 @@
     document.getElementById(`tab-${tab}`).classList.add('active');
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     if (tab === 'review') { renderReviewPosChips(); loadNextCard(); }
-    if (tab === 'quiz') { renderQuizPosChips(); if (quizDeck.length === 0) shuffleQuizPool(); else renderQuizCard(); }
+    if (tab === 'quiz') {
+      renderQuizPosChips();
+      if (quizDeck.length === 0) startQuizRound();
+    }
     if (tab === 'list') { renderList(); updateCacheStatus(); }
   }
 
@@ -919,8 +1049,7 @@
   }
 
   function setSoundState(state) {
-    const ids = ['soundIconFront', 'soundIconBack', 'qSoundIconFront', 'qSoundIconBack'];
-    ids.forEach(id => {
+    ['soundIconFront', 'soundIconBack', 'qSoundIconFront', 'qSoundIconBack'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       el.textContent = state === 'loading' ? '⏳' : '🔊';
@@ -1027,7 +1156,7 @@
     }
   }
 
-  // ===== 通用卡片手势绑定（复习页 + 抽背页共用） =====
+  // ===== 通用卡片手势绑定 =====
   function bindCardGestures(sceneId, cardId, getWord, getFlipped, setFlipped) {
     const scene = document.getElementById(sceneId);
     const card = document.getElementById(cardId);
@@ -1135,6 +1264,7 @@
     idbDeleteAudio(target.korean);
     words = words.filter(w => w.id !== id);
     quizDeck = quizDeck.filter(w => w.id !== id);
+    quizMissedWords = quizMissedWords.filter(w => w.id !== id);
     saveLocal();
     renderList();
   }
