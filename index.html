@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>韩语记忆卡 HangulCard</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-light: #e0e7ff;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #10b981;
+      --easy: #3b82f6;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-light: #312e81;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Apple SD Gothic Neo", "Hiragino Sans", sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 10;
+    }
+    header h1 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      background: none; border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer;
+    }
+    main { flex: 1; padding: 16px; max-width: 520px; width: 100%; margin: 0 auto; padding-bottom: 84px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* 3D 卡片 */
+    .stats-bar { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .card-scene { perspective: 1000px; width: 100%; height: 320px; margin: 8px 0 18px; }
+    .card-inner {
+      position: relative; width: 100%; height: 100%;
+      transition: transform 0.5s; transform-style: preserve-3d; cursor: pointer;
+    }
+    .card-inner.flipped { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      background: var(--card); border-radius: 20px; border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center;
+    }
+    .card-back { transform: rotateY(180deg); }
+    .badge {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      background: var(--primary-light); color: var(--primary); margin-bottom: 12px; font-weight: 600;
+    }
+    .word-kr { font-size: 42px; font-weight: 700; margin: 6px 0; letter-spacing: 1px; }
+    .word-rom { font-size: 15px; color: var(--muted); margin-bottom: 10px; }
+    .word-meaning { font-size: 24px; font-weight: 600; margin: 6px 0 14px; }
+    .example-box { font-size: 14px; color: var(--muted); background: var(--bg); padding: 10px 14px; border-radius: 12px; width: 100%; }
+    .audio-row { display: flex; gap: 10px; margin-top: 14px; }
+    .audio-btn {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
+    }
+    .hint-tap { font-size: 13px; color: var(--muted); margin-top: 18px; }
+
+    /* 记忆曲线按钮 */
+    .rate-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .rate-btn {
+      border: none; border-radius: 12px; padding: 12px 4px; color: #fff;
+      font-weight: 600; font-size: 14px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .rate-btn span { font-size: 11px; opacity: 0.9; font-weight: 400; }
+    .btn-again { background: var(--danger); }
+    .btn-hard { background: var(--warn); }
+    .btn-good { background: var(--ok); }
+    .btn-easy { background: var(--easy); }
+
+    /* 表单与列表 */
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 15px; outline: none;
+    }
+    .primary-btn {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      background: var(--primary); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 14px;
+    }
+    .secondary-btn {
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg); color: var(--text); font-size: 13px; cursor: pointer;
+    }
+    .word-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .word-item:last-child { border-bottom: none; }
+    .word-item-kr { font-size: 17px; font-weight: 700; }
+    .word-item-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    /* 底部导航 */
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 env(safe-area-inset-bottom, 8px);
+    }
+    nav button {
+      background: none; border: none; color: var(--muted); font-size: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 16px;
+    }
+    nav button.active { color: var(--primary); font-weight: 600; }
+    .sync-status { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🇰🇷 韩语记忆卡</h1>
+  <div style="display:flex; gap:6px;">
+    <button class="icon-btn" id="themeBtn">🌙</button>
+  </div>
+</header>
+
+<main>
+  <!-- 1. 复习页 -->
+  <section id="tab-review" class="tab-pane active">
+    <div class="stats-bar">
+      <span id="dueCount">今日待复习：0</span>
+      <span id="totalCount">总词库：0</span>
+    </div>
+
+    <div id="reviewContainer">
+      <div class="card-scene" onclick="flipCard()">
+        <div class="card-inner" id="flashcard">
+          <div class="card-face card-front">
+            <span class="badge" id="frontPos">词性</span>
+            <div class="word-kr" id="frontWord">안녕하세요</div>
+            <div class="hint-tap">点击卡片查看读音与意思</div>
+          </div>
+          <div class="card-face card-back">
+            <span class="badge" id="backPos">词性</span>
+            <div class="word-kr" id="backWord" style="font-size:32px;">안녕하세요</div>
+            <div class="word-rom" id="backRom">annyeonghaseyo</div>
+            <div class="word-meaning" id="backMeaning">你好</div>
+            <div class="example-box" id="backExample">例句</div>
+            <div class="audio-row" onclick="event.stopPropagation()">
+              <button class="audio-btn" onclick="speak(currentWord.korean, 1.0)">🔊 常速</button>
+              <button class="audio-btn" onclick="speak(currentWord.korean, 0.65)">🐢 慢速</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rate-grid" id="rateButtons" style="visibility:hidden;">
+        <button class="rate-btn btn-again" onclick="rateWord(0)">忘记<span id="iv0">1分钟</span></button>
+        <button class="rate-btn btn-hard" onclick="rateWord(1)">模糊<span id="iv1">1天</span></button>
+        <button class="rate-btn btn-good" onclick="rateWord(2)">记得<span id="iv2">3天</span></button>
+        <button class="rate-btn btn-easy" onclick="rateWord(3)">轻松<span id="iv3">7天</span></button>
+      </div>
+    </div>
+
+    <div id="emptyReview" class="panel" style="display:none; text-align:center; padding:40px 20px;">
+      <div style="font-size:40px; margin-bottom:10px;">🎉</div>
+      <div style="font-size:17px; font-weight:600;">今日任务已完成！</div>
+      <p style="font-size:13px; color:var(--muted);">去「录入」添加新单词，或者等下次复习时间到来自动刷新。</p>
+      <button class="secondary-btn" onclick="switchTab('add')">+ 录入新单词</button>
+    </div>
+  </section>
+
+  <!-- 2. 录入单词页 -->
+  <section id="tab-add" class="tab-pane">
+    <div class="panel">
+      <h3 style="margin-top:0;">录入韩语单词</h3>
+      <label>韩文单词 *</label>
+      <input type="text" id="inKorean" placeholder="例如：감사합니다" oninput="autoFillRom()" />
+      <label>罗马音 / 发音提示（自动生成，可手动修改）</label>
+      <input type="text" id="inRom" placeholder="输入韩文后自动生成" />
+      <label>意思 *</label>
+      <input type="text" id="inMeaning" placeholder="用中文、日语或任何语言填写释义" />
+      <label>词性</label>
+      <select id="inPos">
+        <option value="名词">名词</option>
+        <option value="动词">动词</option>
+        <option value="形容词">形容词</option>
+        <option value="副词">副词</option>
+        <option value="短语/问候">短语/问候</option>
+        <option value="其他">其他</option>
+      </select>
+      <label>例句（选填）</label>
+      <textarea id="inExample" rows="2" placeholder="例如：도와주셔서 감사합니다."></textarea>
+      <button class="primary-btn" onclick="addWord()">保存到词库</button>
+    </div>
+  </section>
+
+  <!-- 3. 词库与同步页 -->
+  <section id="tab-list" class="tab-pane">
+    <div class="panel">
+      <h3 style="margin-top:0;">云端备份与同步</h3>
+      <p style="font-size:13px; color:var(--muted); margin:4px 0 12px;">
+        平时数据自动存在当前浏览器；如需跨设备同步或防止清缓存丢失，可随时导出备份，或在下方填入你的 Firebase 网址开启自动云同步。
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="secondary-btn" onclick="exportJSON()">📤 导出 JSON 备份</button>
+        <button class="secondary-btn" onclick="document.getElementById('importFile').click()">📥 导入 JSON 恢复</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
+      </div>
+      <div style="margin-top:12px;">
+        <label>云端同步接口（可选，填 Firebase REST URL）</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="cloudUrl" placeholder="https://你的项目.firebaseio.com/words.json" />
+          <button class="secondary-btn" onclick="saveCloudUrl()">保存</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="secondary-btn" onclick="pushToCloud()">⬆️ 上传到云端</button>
+          <button class="secondary-btn" onclick="pullFromCloud()">⬇️ 从云端拉取</button>
+        </div>
+        <div class="sync-status" id="syncStatus">当前模式：本地存储</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0;">我的词库</h3>
+        <input type="text" id="searchInput" placeholder="搜索单词或意思..." style="width:55%; padding:6px 10px; font-size:13px;" oninput="renderList()" />
+      </div>
+      <div id="wordList"></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="active" data-tab="review" onclick="switchTab('review')"><span>🧠</span><span>复习</span></button>
+  <button data-tab="add" onclick="switchTab('add')"><span>➕</span><span>录入</span></button>
+  <button data-tab="list" onclick="switchTab('list')"><span>📚</span><span>词库/同步</span></button>
+</nav>
+
+<script>
+  const STORAGE_KEY = 'hangul_cards_v1';
+  const CLOUD_URL_KEY = 'hangul_cloud_url';
+
+  const DEFAULT_WORDS = [
+    { id: '1', korean: '안녕하세요', rom: 'annyeonghaseyo', meaning: '你好', pos: '短语/问候', example: '안녕하세요, 반갑습니다.', reps: 0, interval: 0, ease: 2.5, nextReview: 0 },
+    { id: '2', korean: '감사합니다', rom: 'gamsahamnida', meaning: '谢谢', pos: '短语/问候', example: '도와주셔서 감사합니다.', reps: 0, interval: 0, ease: 2.5, nextReview: 0 },
+    { id: '3', korean: '물', rom: 'mul', meaning: '水', pos: '名词', example: '물 한 잔 주세요.', reps: 0, interval: 0, ease: 2.5, nextReview: 0 }
+  ];
+
+  // ===== 韩文自动转罗马音 =====
+  const CHO = ['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
+  const JUNG = ['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
+  const JONG = ['','k','k','k','n','n','n','t','l','l','l','l','l','l','l','l','m','p','p','t','t','ng','t','t','k','t','p','t'];
+
+  function hangulToRom(str) {
+    let out = '';
+    for (let ch of str) {
+      const code = ch.charCodeAt(0);
+      if (code >= 0xAC00 && code <= 0xD7A3) {
+        const s = code - 0xAC00;
+        const cho = Math.floor(s / 588);
+        const jung = Math.floor((s % 588) / 28);
+        const jong = s % 28;
+        out += CHO[cho] + JUNG[jung] + JONG[jong];
+      } else {
+        out += ch;
+      }
+    }
+    return out;
+  }
+
+  function autoFillRom() {
+    const val = document.getElementById('inKorean').value.trim();
+    document.getElementById('inRom').value = val ? hangulToRom(val) : '';
+  }
+
+  // ===== 核心逻辑与存储 =====
+  let words = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || DEFAULT_WORDS;
+  let currentWord = null;
+  let isFlipped = false;
+
+  function saveLocal() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+    updateStats();
+    const url = localStorage.getItem(CLOUD_URL_KEY);
+    if (url) pushToCloud(true);
+  }
+
+  function updateStats() {
+    const now = Date.now();
+    const due = words.filter(w => !w.nextReview || w.nextReview <= now);
+    document.getElementById('dueCount').textContent = `今日待复习：${due.length}`;
+    document.getElementById('totalCount').textContent = `总词库：${words.length}`;
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById(`tab-${tab}`).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (tab === 'review') loadNextCard();
+    if (tab === 'list') renderList();
+  }
+
+  function loadNextCard() {
+    const now = Date.now();
+    const due = words.filter(w => !w.nextReview || w.nextReview <= now);
+    updateStats();
+    if (due.length === 0) {
+      document.getElementById('reviewContainer').style.display = 'none';
+      document.getElementById('emptyReview').style.display = 'block';
+      currentWord = null;
+      return;
+    }
+    document.getElementById('reviewContainer').style.display = 'block';
+    document.getElementById('emptyReview').style.display = 'none';
+    currentWord = due[0];
+    isFlipped = false;
+    document.getElementById('flashcard').classList.remove('flipped');
+    document.getElementById('rateButtons').style.visibility = 'hidden';
+
+    document.getElementById('frontPos').textContent = currentWord.pos || '单词';
+    document.getElementById('backPos').textContent = currentWord.pos || '单词';
+    document.getElementById('frontWord').textContent = currentWord.korean;
+    document.getElementById('backWord').textContent = currentWord.korean;
+    document.getElementById('backRom').textContent = currentWord.rom || '';
+    document.getElementById('backMeaning').textContent = currentWord.meaning;
+    document.getElementById('backExample').textContent = currentWord.example || '（暂无例句）';
+  }
+
+  function flipCard() {
+    if (!currentWord) return;
+    isFlipped = !isFlipped;
+    document.getElementById('flashcard').classList.toggle('flipped', isFlipped);
+    document.getElementById('rateButtons').style.visibility = isFlipped ? 'visible' : 'hidden';
+  }
+
+  function speak(text, rate = 1.0) {
+    if (!('speechSynthesis' in window)) return alert('当前浏览器不支持语音朗读');
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR';
+    u.rate = rate;
+    window.speechSynthesis.speak(u);
+  }
+
+  function rateWord(q) {
+    if (!currentWord) return;
+    const now = Date.now();
+    const day = 86400000;
+    if (q === 0) {
+      currentWord.reps = 0;
+      currentWord.interval = 0;
+      currentWord.nextReview = now + 60000;
+    } else if (q === 1) {
+      currentWord.interval = Math.max(1, Math.round((currentWord.interval || 1) * 1.2));
+      currentWord.nextReview = now + currentWord.interval * day;
+    } else if (q === 2) {
+      currentWord.reps = (currentWord.reps || 0) + 1;
+      currentWord.interval = currentWord.reps === 1 ? 1 : currentWord.reps === 2 ? 3 : Math.round(currentWord.interval * currentWord.ease);
+      currentWord.nextReview = now + currentWord.interval * day;
+    } else {
+      currentWord.reps = (currentWord.reps || 0) + 1;
+      currentWord.interval = Math.max(4, Math.round((currentWord.interval || 2) * currentWord.ease * 1.3));
+      currentWord.nextReview = now + currentWord.interval * day;
+    }
+    saveLocal();
+    loadNextCard();
+  }
+
+  function addWord() {
+    const korean = document.getElementById('inKorean').value.trim();
+    const rom = document.getElementById('inRom').value.trim();
+    const meaning = document.getElementById('inMeaning').value.trim();
+    const pos = document.getElementById('inPos').value;
+    const example = document.getElementById('inExample').value.trim();
+    if (!korean || !meaning) return alert('请至少填写「韩文单词」和「意思」');
+    words.unshift({
+      id: Date.now().toString(),
+      korean, rom, meaning, pos, example,
+      reps: 0, interval: 0, ease: 2.5, nextReview: 0
+    });
+    saveLocal();
+    document.getElementById('inKorean').value = '';
+    document.getElementById('inRom').value = '';
+    document.getElementById('inMeaning').value = '';
+    document.getElementById('inExample').value = '';
+    alert('已添加到词库！');
+  }
+
+  function deleteWord(id) {
+    if (!confirm('确定删除这个单词吗？')) return;
+    words = words.filter(w => w.id !== id);
+    saveLocal();
+    renderList();
+  }
+
+  function renderList() {
+    const kw = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    const listEl = document.getElementById('wordList');
+    const filtered = words.filter(w =>
+      w.korean.toLowerCase().includes(kw) ||
+      w.meaning.toLowerCase().includes(kw) ||
+      (w.rom || '').toLowerCase().includes(kw)
+    );
+    if (!filtered.length) {
+      listEl.innerHTML = '<div style="color:var(--muted); font-size:13px; padding:16px 0; text-align:center;">没有找到匹配的单词</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(w => `
+      <div class="word-item">
+        <div>
+          <div class="word-item-kr">${w.korean} <span style="font-size:12px; color:var(--muted); font-weight:400;">[${w.pos || ''}]</span></div>
+          <div class="word-item-sub">${w.rom ? w.rom + ' · ' : ''}${w.meaning}</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="secondary-btn" onclick="speak('${w.korean.replace(/'/g, "\\'")}', 1.0)">🔊</button>
+          <button class="secondary-btn" style="color:var(--danger);" onclick="deleteWord('${w.id}')">删</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(words, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `hangul_words_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  function importJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (!Array.isArray(data)) throw new Error();
+        words = data;
+        saveLocal();
+        renderList();
+        alert(`成功导入 ${words.length} 个单词！`);
+      } catch {
+        alert('文件格式不对，请选择导出的 .json 备份文件。');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function saveCloudUrl() {
+    const url = document.getElementById('cloudUrl').value.trim();
+    localStorage.setItem(CLOUD_URL_KEY, url);
+    document.getElementById('syncStatus').textContent = url ? '已保存云端地址，录入单词将自动上传' : '当前模式：本地存储';
+  }
+
+  async function pushToCloud(silent = false) {
+    const url = localStorage.getItem(CLOUD_URL_KEY);
+    if (!url) return !silent && alert('请先填入并保存云端同步地址');
+    try {
+      const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(words) });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      document.getElementById('syncStatus').textContent = `✅ 上次同步：${new Date().toLocaleTimeString()}`;
+      if (!silent) alert('已成功上传到云端！');
+    } catch (err) {
+      document.getElementById('syncStatus').textContent = '❌ 同步失败：' + err.message;
+      if (!silent) alert('上传失败，请检查地址和数据库权限。');
+    }
+  }
+
+  async function pullFromCloud() {
+    const url = localStorage.getItem(CLOUD_URL_KEY);
+    if (!url) return alert('请先填入并保存云端同步地址');
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        words = data;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+        updateStats();
+        renderList();
+        document.getElementById('syncStatus').textContent = `✅ 已从云端拉取 ${words.length} 个单词`;
+        alert(`拉取成功！共同步 ${words.length} 个单词。`);
+      } else {
+        alert('云端暂无数据。');
+      }
+    } catch (err) {
+      alert('拉取失败：' + err.message);
+    }
+  }
+
+  document.getElementById('themeBtn').onclick = () => {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+    document.getElementById('themeBtn').textContent = dark ? '🌙' : '☀️';
+  };
+
+  document.getElementById('cloudUrl').value = localStorage.getItem(CLOUD_URL_KEY) || '';
+  if (localStorage.getItem(CLOUD_URL_KEY)) {
+    document.getElementById('syncStatus').textContent = '已配置云端地址，点「从云端拉取」即可同步';
+  }
+  loadNextCard();
+</script>
+</body>
+</html>
