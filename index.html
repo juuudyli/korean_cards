@@ -92,13 +92,12 @@
       animation: spin 0.6s linear infinite;
     }
 
-    /* 顶部轻提示 Toast */
     .toast {
       position: fixed;
       top: calc(64px + env(safe-area-inset-top, 0px));
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       color: #fff;
       padding: 8px 16px;
       border-radius: 999px;
@@ -124,14 +123,9 @@
       margin: 0 auto;
       padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
     }
-    .tab-pane {
-      display: none;
-    }
-    .tab-pane.active {
-      display: block;
-    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
 
-    /* 极简单行摘要条 */
     .summary-bar {
       display: flex;
       align-items: center;
@@ -175,7 +169,6 @@
       gap: 4px;
     }
 
-    /* iOS 风格分段滑块 */
     .segmented {
       display: flex;
       background: var(--bg);
@@ -203,7 +196,6 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
 
-    /* 弹窗内的胶囊选项组 */
     .pos-chips {
       display: flex;
       flex-wrap: wrap;
@@ -226,9 +218,7 @@
       color: #fff;
       font-weight: 600;
     }
-    .filter-section {
-      margin-bottom: 14px;
-    }
+    .filter-section { margin-bottom: 14px; }
     .filter-section-title {
       font-size: 12px;
       font-weight: 600;
@@ -251,7 +241,6 @@
       border-radius: 8px;
     }
 
-    /* 3D 手势卡片 */
     .stats-bar {
       display: flex;
       justify-content: space-between;
@@ -288,12 +277,8 @@
       transform-style: preserve-3d;
       cursor: pointer;
     }
-    .card-inner.dragging {
-      transition: none;
-    }
-    .card-inner.flipped {
-      transform: rotateY(180deg);
-    }
+    .card-inner.dragging { transition: none; }
+    .card-inner.flipped { transform: rotateY(180deg); }
     .card-face {
       position: absolute;
       inset: 0;
@@ -310,9 +295,7 @@
       padding: 24px;
       text-align: center;
     }
-    .card-back {
-      transform: rotateY(180deg);
-    }
+    .card-back { transform: rotateY(180deg); }
     .badge-row {
       display: flex;
       align-items: center;
@@ -365,9 +348,7 @@
       margin: 6px 0 12px;
       line-height: 1.5;
     }
-    .word-meaning ruby {
-      ruby-position: over;
-    }
+    .word-meaning ruby { ruby-position: over; }
     .word-meaning rt {
       font-size: clamp(11px, 0.45em, 14px);
       font-weight: 500;
@@ -383,19 +364,29 @@
       width: 100%;
       margin-top: 6px;
     }
+    .sound-row {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
     .sound-pulse {
-      margin-top: 14px;
-      font-size: 22px;
-      opacity: 0.45;
+      font-size: 16px;
+      opacity: 0.65;
       transition: transform 0.2s, opacity 0.2s;
       display: inline-block;
     }
     .sound-pulse.playing {
       opacity: 1;
-      transform: scale(1.25);
+      transform: scale(1.2);
     }
 
-    /* 记忆曲线按钮（抬升 Z 轴层级，防止 iOS 3D 卡片拦截点击） */
     .rate-grid {
       position: relative;
       z-index: 30;
@@ -436,7 +427,6 @@
     .btn-good { background: var(--ok); }
     .btn-easy { background: var(--easy); }
 
-    /* 抽背页 会 / 不会 按钮 */
     .quiz-actions {
       position: relative;
       z-index: 30;
@@ -481,11 +471,8 @@
       border-bottom: 1px solid var(--border);
       gap: 8px;
     }
-    .miss-item:last-child {
-      border-bottom: none;
-    }
+    .miss-item:last-child { border-bottom: none; }
 
-    /* 表单与列表 */
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
@@ -525,9 +512,7 @@
       background: #78350f;
       color: #fde68a;
     }
-    .dup-hint.show {
-      display: flex;
-    }
+    .dup-hint.show { display: flex; }
     .checkbox-row {
       display: flex;
       align-items: center;
@@ -594,9 +579,7 @@
       border-bottom: 1px solid var(--border);
       gap: 8px;
     }
-    .word-item:last-child {
-      border-bottom: none;
-    }
+    .word-item:last-child { border-bottom: none; }
     .word-item-kr {
       font-size: 17px;
       font-weight: 700;
@@ -625,7 +608,6 @@
     [data-theme="dark"] .m-familiar { background: #1e3a8a; color: #bfdbfe; }
     [data-theme="dark"] .m-mastered { background: #064e3b; color: #a7f3d0; }
 
-    /* 弹窗 */
     .modal-mask {
       position: fixed;
       inset: 0;
@@ -636,9 +618,7 @@
       padding: 16px;
       z-index: 120;
     }
-    .modal-mask.show {
-      display: flex;
-    }
+    .modal-mask.show { display: flex; }
     .modal-box {
       background: var(--card);
       border: 1px solid var(--border);
@@ -660,7 +640,6 @@
       margin-top: 0;
     }
 
-    /* 底部悬浮导航 */
     nav {
       position: fixed;
       left: 50%;
@@ -751,7 +730,10 @@
               <span class="badge" id="frontPos">词性</span>
             </div>
             <div class="word-kr" id="frontWord">감사하다</div>
-            <span class="sound-pulse" id="soundIconFront">🔊</span>
+            <div class="sound-row">
+              <span class="sound-pulse" id="soundIconFront">🔊</span>
+              <span id="voiceLabelFront">待播报</span>
+            </div>
           </div>
           <div class="card-face card-back">
             <div class="badge-row">
@@ -759,7 +741,10 @@
               <span class="badge" id="backPos">词性</span>
             </div>
             <div class="word-kr" id="backWord" style="font-size:28px; margin:2px 0;">감사하다</div>
-            <span class="sound-pulse" id="soundIconBack" style="margin:2px 0 6px; font-size:18px;">🔊</span>
+            <div class="sound-row" style="margin:2px 0 6px;">
+              <span class="sound-pulse" id="soundIconBack">🔊</span>
+              <span id="voiceLabelBack">待播报</span>
+            </div>
             <div class="word-rom" id="backRom">gamsahada</div>
             <div class="word-meaning" id="backMeaning">感謝する</div>
             <div class="example-box" id="backExample" style="display:none;"></div>
@@ -810,7 +795,10 @@
               <span class="badge" id="qFrontPos">词性</span>
             </div>
             <div class="word-kr" id="qFrontWord">감사하다</div>
-            <span class="sound-pulse" id="qSoundIconFront">🔊</span>
+            <div class="sound-row">
+              <span class="sound-pulse" id="qSoundIconFront">🔊</span>
+              <span id="qVoiceLabelFront">待播报</span>
+            </div>
           </div>
           <div class="card-face card-back">
             <div class="badge-row">
@@ -818,7 +806,10 @@
               <span class="badge" id="qBackPos">词性</span>
             </div>
             <div class="word-kr" id="qBackWord" style="font-size:28px; margin:2px 0;">감사하다</div>
-            <span class="sound-pulse" id="qSoundIconBack" style="margin:2px 0 6px; font-size:18px;">🔊</span>
+            <div class="sound-row" style="margin:2px 0 6px;">
+              <span class="sound-pulse" id="qSoundIconBack">🔊</span>
+              <span id="qVoiceLabelBack">待播报</span>
+            </div>
             <div class="word-rom" id="qBackRom">gamsahada</div>
             <div class="word-meaning" id="qBackMeaning">感謝する</div>
             <div class="example-box" id="qBackExample" style="display:none;"></div>
@@ -914,7 +905,7 @@
 
       <h3 style="margin:0 0 6px;">Gemini 语音设置（仅存本地）</h3>
       <p style="font-size:12px; color:var(--muted); margin:0 0 8px;">
-        已开启 4 个 TTS 模型自动轮换（3.8 Flash → 3.8 Flash Lite → 3.1 Flash → 2.5 Flash），生成的音频永久缓存在本机，删词时联动删除。
+        已开启 4 个 TTS 模型自动轮换与 6 秒超时回退。Gemini 音频永久缓存；若某天回退为系统语音，次日重置后会重连 API 生成。
       </p>
       <div style="display:flex; gap:6px;">
         <input type="password" id="geminiKey" placeholder="AIza..." />
@@ -1178,7 +1169,7 @@
     el.textContent = msg;
     el.classList.add('show');
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 1400);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
   }
 
   function triggerCardEnter(sceneId) {
@@ -1189,7 +1180,6 @@
     el.classList.add('enter');
   }
 
-  // ===== 本次会话随机排序表 =====
   const sessionRandMap = new Map();
   function getWordRand(w) {
     if (!sessionRandMap.has(w.id)) sessionRandMap.set(w.id, Math.random());
@@ -1202,7 +1192,6 @@
     if (notify) showToast('🔀 已重新随机打乱顺序');
   }
 
-  // ===== 学习范围与每日新词上限 =====
   const defaultSettings = {
     scope: 'all',
     start: 41,
@@ -1280,7 +1269,7 @@
     { id: 'custom_3', korean: '물', rom: 'mul', meaning: '水', reading: 'みず', pos: '名词', example: '물 한 잔 주세요.', reps: 0, interval: 0, ease: 2.5, nextReview: 0 }
   ];
 
-  // ===== IndexedDB 永久音频缓存 =====
+  // ===== IndexedDB 永久音频缓存（支持 fallback 次日自动重连 API） =====
   const AUDIO_DB_NAME = 'hangul_audio_cache_v1';
   const AUDIO_STORE = 'audios';
   let audioDbPromise = null;
@@ -1301,23 +1290,42 @@
     return audioDbPromise;
   }
 
-  async function idbGetAudio(text) {
+  async function idbGetAudioRecord(text) {
     try {
       const db = await openAudioDb();
-      return await new Promise(r => {
+      const raw = await new Promise(r => {
         const q = db.transaction(AUDIO_STORE, 'readonly').objectStore(AUDIO_STORE).get(text);
         q.onsuccess = () => r(q.result || null);
         q.onerror = () => r(null);
       });
+      if (!raw) return null;
+      if (typeof raw === 'string') return { source: 'gemini', dataUrl: raw, date: '' };
+      return raw;
     } catch { return null; }
   }
 
-  async function idbSetAudio(text, dataUrl) {
+  async function idbSetGeminiAudio(text, dataUrl) {
     try {
       const db = await openAudioDb();
+      const rec = { source: 'gemini', dataUrl, date: getParisDateStr() };
       await new Promise(r => {
         const tx = db.transaction(AUDIO_STORE, 'readwrite');
-        tx.objectStore(AUDIO_STORE).put(dataUrl, text);
+        tx.objectStore(AUDIO_STORE).put(rec, text);
+        tx.oncomplete = tx.onerror = r;
+      });
+      updateCacheStatus();
+    } catch {}
+  }
+
+  async function idbMarkFallbackToday(text) {
+    try {
+      const db = await openAudioDb();
+      const existing = await idbGetAudioRecord(text);
+      if (existing && existing.source === 'gemini' && existing.dataUrl) return;
+      const rec = { source: 'fallback', dataUrl: '', date: getParisDateStr() };
+      await new Promise(r => {
+        const tx = db.transaction(AUDIO_STORE, 'readwrite');
+        tx.objectStore(AUDIO_STORE).put(rec, text);
         tx.oncomplete = tx.onerror = r;
       });
       updateCacheStatus();
@@ -1343,12 +1351,16 @@
     if (!el) return;
     try {
       const db = await openAudioDb();
-      const c = await new Promise(r => {
-        const q = db.transaction(AUDIO_STORE, 'readonly').objectStore(AUDIO_STORE).count();
-        q.onsuccess = () => r(q.result || 0);
-        q.onerror = () => r(0);
+      const allVals = await new Promise(r => {
+        const q = db.transaction(AUDIO_STORE, 'readonly').objectStore(AUDIO_STORE).getAll();
+        q.onsuccess = () => r(q.result || []);
+        q.onerror = () => r([]);
       });
-      el.textContent = `本地已缓存：${c} 个音频`;
+      const geminiCount = allVals.filter(v => typeof v === 'string' || (v && v.source === 'gemini' && v.dataUrl)).length;
+      const fbCount = allVals.filter(v => v && v.source === 'fallback').length;
+      el.textContent = fbCount > 0
+        ? `本地已缓存：${geminiCount} 个 Gemini · ${fbCount} 个待次日重连`
+        : `本地已缓存：${geminiCount} 个 Gemini 音频`;
     } catch {
       el.textContent = `内存已缓存：${audioCache.size} 个音频`;
     }
@@ -1446,7 +1458,6 @@
     return true;
   }
 
-  // ===== 记忆曲线 =====
   function calcNextInterval(w, q) {
     const reps = w.reps || 0, iv = w.interval || 0, ease = w.ease || 2.5;
     if (q === 0) return { reps: 0, interval: 0, nextReview: Date.now() + 60000, label: '1分钟' };
@@ -1473,7 +1484,6 @@
     return { label: '新词', cls: 'm-new' };
   }
 
-  // ===== 复习页分类多选 =====
   let selectedReviewPos = JSON.parse(localStorage.getItem(REVIEW_POS_KEY) || 'null') || [...POS_LIST];
   function isAllPosSelected() { return selectedReviewPos.length === POS_LIST.length; }
   function saveReviewPos() { localStorage.setItem(REVIEW_POS_KEY, JSON.stringify(selectedReviewPos)); }
@@ -1497,7 +1507,6 @@
       POS_LIST.map(p => `<button class="pos-chip ${!all && selectedReviewPos.includes(p) ? 'active' : ''}" onclick="toggleReviewPos('${p}')">${p}</button>`).join('');
   }
 
-  // ===== 科学抽背页 =====
   let selectedQuizPos = JSON.parse(localStorage.getItem(QUIZ_POS_KEY) || 'null') || [...POS_LIST];
   let quizSettings = { scope: 'range', size: 10, mode: 'weak_first' };
   let quizDeck = [], quizIndex = 0, quizKnowCount = 0, quizMissedWords = [], currentQuizWord = null, isQuizFlipped = false;
@@ -1701,6 +1710,7 @@
     document.getElementById('qBackWord').textContent = currentQuizWord.korean;
     document.getElementById('qBackRom').textContent = currentQuizWord.rom || '';
     setMeaningWithFit('qBackMeaning', currentQuizWord);
+    setVoiceIndicator('待播报');
     const exEl = document.getElementById('qBackExample');
     const exText = (currentQuizWord.example || '').trim();
     if (exText) { exEl.textContent = exText; exEl.style.display = 'block'; }
@@ -1716,7 +1726,6 @@
     c.classList.toggle('flipped', isQuizFlipped);
   }
 
-  // ===== 核心逻辑与防抖云同步 =====
   let words = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || DEFAULT_WORDS;
   let currentWord = null;
   let isFlipped = false;
@@ -1814,6 +1823,7 @@
     document.getElementById('backWord').textContent = currentWord.korean;
     document.getElementById('backRom').textContent = currentWord.rom || '';
     setMeaningWithFit('backMeaning', currentWord);
+    setVoiceIndicator('待播报');
     const exEl = document.getElementById('backExample');
     const exText = (currentWord.example || '').trim();
     if (exText) { exEl.textContent = exText; exEl.style.display = 'block'; }
@@ -1830,7 +1840,6 @@
     document.getElementById('rateButtons').classList.toggle('ready', isFlipped);
   }
 
-  // ===== iOS 瞬时触控绑定 =====
   function bindFastTap(el, handler) {
     let startX = 0, startY = 0, moved = false;
     el.addEventListener('touchstart', e => {
@@ -1860,7 +1869,7 @@
     bindFastTap(btn, () => answerQuiz(known));
   });
 
-  // ===== Gemini TTS 多模型自动轮换 + 永久缓存 =====
+  // ===== Gemini TTS + 来源显示 + 次日重连 =====
   const audioCache = new Map();
   let currentAudio = null;
 
@@ -1873,12 +1882,16 @@
     showToast(key ? '已保存 Gemini Key' : '已切换为系统语音');
   }
 
-  function setSoundState(state) {
+  function setVoiceIndicator(label, active = false, loading = false) {
     ['soundIconFront', 'soundIconBack', 'qSoundIconFront', 'qSoundIconBack'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.textContent = state === 'loading' ? '⏳' : '🔊';
-      el.classList.toggle('playing', state === 'playing' || state === 'loading');
+      el.textContent = loading ? '⏳' : '🔊';
+      el.classList.toggle('playing', active || loading);
+    });
+    ['voiceLabelFront', 'voiceLabelBack', 'qVoiceLabelFront', 'qVoiceLabelBack'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = label;
     });
   }
 
@@ -1892,72 +1905,147 @@
       vs[0];
   }
 
-  function speakFallback(text) {
+  function speakFallback(text, reasonText = '') {
     if (!('speechSynthesis' in window)) {
-      setSoundState('idle');
-      return alert('当前浏览器不支持语音朗读');
+      setVoiceIndicator('不支持系统语音');
+      showToast('当前浏览器不支持系统语音');
+      return;
     }
-    window.speechSynthesis.cancel();
+    try { window.speechSynthesis.cancel(); } catch {}
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ko-KR';
     const bv = pickBestKoreanVoice();
     if (bv) u.voice = bv;
-    setSoundState('playing');
-    u.onend = u.onerror = () => setSoundState('idle');
-    window.speechSynthesis.speak(u);
+    setVoiceIndicator('系统语音', true, false);
+    if (reasonText) showToast(reasonText);
+
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(guard);
+      setVoiceIndicator('系统语音', false, false);
+    };
+    const guard = setTimeout(done, 4500);
+    u.onend = done;
+    u.onerror = () => {
+      clearTimeout(guard);
+      finished = true;
+      setVoiceIndicator('系统语音(异常)', false, false);
+      showToast('系统语音播放失败');
+    };
+    try {
+      window.speechSynthesis.speak(u);
+    } catch {
+      done();
+      showToast('系统语音调用失败');
+    }
   }
 
   async function speak(text) {
     if (!text) return;
-    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (currentAudio) {
+      try { currentAudio.pause(); } catch {}
+      currentAudio = null;
+    }
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch {}
+    }
+
     const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
-    if (!apiKey) { speakFallback(text); return; }
-    try {
-      let dataUrl = audioCache.get(text) || await idbGetAudio(text);
-      if (dataUrl) {
-        audioCache.set(text, dataUrl);
-      } else {
-        setSoundState('loading');
-        const models = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts', 'gemini-2.5-flash-tts'];
-        let inlineData = null, lastErr = null;
-        for (const m of models) {
-          try {
-            const res = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`,
-              {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  contents: [{ parts: [{ text }] }],
-                  generationConfig: {
-                    responseModalities: ['AUDIO'],
-                    speechConfig: {
-                      languageCode: 'ko-KR',
-                      voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
-                    }
-                  }
-                })
-              }
-            );
-            if (!res.ok) throw new Error(`${m} HTTP ${res.status}`);
-            const data = await res.json();
-            const cand = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-            if (cand && cand.data) { inlineData = cand; break; }
-          } catch (e) { lastErr = e; }
-        }
-        if (!inlineData) throw lastErr || new Error('所有 TTS 模型均无音频返回');
-        dataUrl = `data:${inlineData.mimeType || 'audio/wav'};base64,${inlineData.data}`;
-        audioCache.set(text, dataUrl);
-        await idbSetAudio(text, dataUrl);
+    const todayParis = getParisDateStr();
+
+    if (!apiKey) {
+      speakFallback(text);
+      return;
+    }
+
+    let cachedRec = audioCache.get(text) || await idbGetAudioRecord(text);
+    if (cachedRec && cachedRec.source === 'gemini' && cachedRec.dataUrl) {
+      audioCache.set(text, cachedRec);
+      setVoiceIndicator('Gemini · 缓存', true, false);
+      try {
+        const audio = new Audio(cachedRec.dataUrl);
+        currentAudio = audio;
+        audio.onended = audio.onerror = () => setVoiceIndicator('Gemini · 缓存', false, false);
+        await audio.play();
+        return;
+      } catch {
+        speakFallback(text, '缓存播放异常，已切系统语音');
+        return;
       }
-      setSoundState('playing');
+    }
+
+    // 若昨日曾回退为系统语音，今天会自动重新走 API 生成
+    const isFallbackToday = cachedRec && cachedRec.source === 'fallback' && cachedRec.date === todayParis;
+    if (isFallbackToday) {
+      speakFallback(text, '今日额度已用完，仍用系统语音（次日自动重连）');
+      return;
+    }
+
+    setVoiceIndicator('Gemini 生成中', false, true);
+    const models = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts', 'gemini-2.5-flash-tts'];
+    let inlineData = null;
+    let lastReason = 'API 不可用';
+
+    for (const m of models) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 6000);
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            signal: ctrl.signal,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text }] }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: {
+                  languageCode: 'ko-KR',
+                  voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
+                }
+              }
+            })
+          }
+        );
+        clearTimeout(timer);
+        if (!res.ok) {
+          lastReason = res.status === 429 ? 'API 配额已满' : `接口 ${res.status}`;
+          continue;
+        }
+        const data = await res.json();
+        const cand = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+        if (cand && cand.data) {
+          inlineData = cand;
+          break;
+        }
+      } catch (err) {
+        clearTimeout(timer);
+        lastReason = err?.name === 'AbortError' ? 'API 请求超时' : '网络异常';
+      }
+    }
+
+    if (!inlineData) {
+      await idbMarkFallbackToday(text);
+      speakFallback(text, `${lastReason}，已切系统语音`);
+      return;
+    }
+
+    const dataUrl = `data:${inlineData.mimeType || 'audio/wav'};base64,${inlineData.data}`;
+    const rec = { source: 'gemini', dataUrl, date: todayParis };
+    audioCache.set(text, rec);
+    await idbSetGeminiAudio(text, dataUrl);
+
+    setVoiceIndicator('Gemini 语音', true, false);
+    try {
       const audio = new Audio(dataUrl);
       currentAudio = audio;
-      audio.onended = audio.onerror = () => setSoundState('idle');
+      audio.onended = audio.onerror = () => setVoiceIndicator('Gemini · 缓存', false, false);
       await audio.play();
     } catch {
-      speakFallback(text);
+      speakFallback(text, '音频解码异常，已切系统语音');
     }
   }
 
@@ -2318,7 +2406,6 @@
     }
   }
 
-  // ===== 初始化 =====
   document.getElementById('themeBtn').onclick = () => {
     const dark = document.documentElement.getAttribute('data-theme') === 'dark';
     document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
