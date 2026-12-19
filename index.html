@@ -65,7 +65,7 @@
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 40;
     }
     header h1 {
       margin: 0;
@@ -239,6 +239,8 @@
       margin-bottom: 8px;
     }
     .card-scene {
+      position: relative;
+      z-index: 1;
       perspective: 1000px;
       width: 100%;
       height: 340px;
@@ -252,13 +254,13 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .card-scene.enter {
-      animation: cardEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: cardEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .card-inner {
       position: relative;
       width: 100%;
       height: 100%;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       transform-style: preserve-3d;
       cursor: pointer;
     }
@@ -272,6 +274,7 @@
       position: absolute;
       inset: 0;
       backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
       background: var(--card);
       border-radius: 24px;
       border: 1px solid var(--border);
@@ -368,11 +371,22 @@
       transform: scale(1.25);
     }
 
-    /* 记忆曲线按钮 */
+    /* 记忆曲线按钮（抬升 Z 轴层级，防止 iOS 3D 卡片拦截点击） */
     .rate-grid {
+      position: relative;
+      z-index: 30;
+      transform: translateZ(1px);
+      -webkit-transform: translateZ(1px);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+    .rate-grid.ready {
+      opacity: 1;
+      pointer-events: auto;
     }
     .rate-btn {
       border: none;
@@ -400,6 +414,10 @@
 
     /* 抽背页 会 / 不会 按钮 */
     .quiz-actions {
+      position: relative;
+      z-index: 30;
+      transform: translateZ(1px);
+      -webkit-transform: translateZ(1px);
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
@@ -694,13 +712,16 @@
           <button class="pos-chip" data-scope="range" onclick="setReviewScope('range')">编号范围</button>
           <button class="pos-chip" data-scope="custom" onclick="setReviewScope('custom')">仅自建词</button>
         </div>
-        <select id="dailyNewLimit" onchange="saveStudySettings()">
-          <option value="0">新词不限</option>
-          <option value="10">新词≤10</option>
-          <option value="20">新词≤20</option>
-          <option value="30">新词≤30</option>
-          <option value="40">新词≤40</option>
-        </select>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <select id="dailyNewLimit" onchange="saveStudySettings()">
+            <option value="0">新词不限</option>
+            <option value="10">新词≤10</option>
+            <option value="20">新词≤20</option>
+            <option value="30">新词≤30</option>
+            <option value="40">新词≤40</option>
+          </select>
+          <button class="secondary-btn" style="padding:4px 8px; font-size:12px;" title="重新随机排序" onclick="reshuffleReview(true)">🔀</button>
+        </div>
       </div>
       <div id="rangeInputsWrap" style="display:none; align-items:center; gap:6px;">
         <span>从</span>
@@ -744,11 +765,11 @@
         </div>
       </div>
 
-      <div class="rate-grid" id="rateButtons" style="visibility:hidden;">
-        <button class="rate-btn btn-again" onclick="rateWord(0)">忘记<span id="iv0">1分钟</span></button>
-        <button class="rate-btn btn-hard" onclick="rateWord(1)">模糊<span id="iv1">明天</span></button>
-        <button class="rate-btn btn-good" onclick="rateWord(2)">记得<span id="iv2">3天后</span></button>
-        <button class="rate-btn btn-easy" onclick="rateWord(3)">轻松<span id="iv3">7天后</span></button>
+      <div class="rate-grid" id="rateButtons">
+        <button class="rate-btn btn-again" data-rate="0">忘记<span id="iv0">1分钟</span></button>
+        <button class="rate-btn btn-hard" data-rate="1">模糊<span id="iv1">明天</span></button>
+        <button class="rate-btn btn-good" data-rate="2">记得<span id="iv2">3天后</span></button>
+        <button class="rate-btn btn-easy" data-rate="3">轻松<span id="iv3">7天后</span></button>
       </div>
     </div>
 
@@ -817,9 +838,9 @@
         </div>
       </div>
 
-      <div class="quiz-actions">
-        <button class="btn-miss" onclick="answerQuiz(false)">❌ 不会</button>
-        <button class="btn-know" onclick="answerQuiz(true)">✅ 会了</button>
+      <div class="quiz-actions" id="quizActions">
+        <button class="btn-miss" data-know="0">❌ 不会</button>
+        <button class="btn-know" data-know="1">✅ 会了</button>
       </div>
     </div>
 
@@ -1090,7 +1111,22 @@
     el.classList.add('enter');
   }
 
-  // ===== 学习范围与每日新词上限设置（默认全部词库，范围记忆 41~80） =====
+  // ===== 本次会话随机排序表（确保范围内真随机，且同一轮不乱跳） =====
+  const sessionRandMap = new Map();
+  function getWordRand(w) {
+    if (!sessionRandMap.has(w.id)) {
+      sessionRandMap.set(w.id, Math.random());
+    }
+    return sessionRandMap.get(w.id);
+  }
+  function reshuffleReview(notify = false) {
+    sessionRandMap.clear();
+    words.forEach(w => sessionRandMap.set(w.id, Math.random()));
+    loadNextCard();
+    if (notify) showToast('🔀 已重新随机打乱顺序');
+  }
+
+  // ===== 学习范围与每日新词上限设置 =====
   const defaultSettings = {
     scope: 'all',
     start: 41,
@@ -1120,25 +1156,26 @@
       btn.classList.toggle('active', btn.dataset.scope === scope);
     });
     document.getElementById('rangeInputsWrap').style.display = scope === 'range' ? 'flex' : 'none';
-    saveStudySettings();
+    saveStudySettings(true);
     if (!silent) {
-      if (scope === 'all') showToast('已切换为：全部词库');
-      else if (scope === 'custom') showToast('已切换为：仅自建词');
-      else showToast(`已切换为：编号范围 #${studySettings.start}~#${studySettings.end}`);
+      if (scope === 'all') showToast('已切换为：全部词库（随机）');
+      else if (scope === 'custom') showToast('已切换为：仅自建词（随机）');
+      else showToast(`已切换为：#${studySettings.start}~#${studySettings.end}（随机）`);
     }
   }
 
-  function saveStudySettings() {
+  function saveStudySettings(doShuffle = false) {
     studySettings.start = Math.max(1, parseInt(document.getElementById('rangeStart').value, 10) || 1);
     studySettings.end = Math.max(studySettings.start, parseInt(document.getElementById('rangeEnd').value, 10) || 9999);
     studySettings.dailyNewLimit = parseInt(document.getElementById('dailyNewLimit').value, 10) || 0;
     localStorage.setItem(STUDY_SETTINGS_KEY, JSON.stringify(studySettings));
-    loadNextCard();
+    if (doShuffle) reshuffleReview(false);
+    else loadNextCard();
   }
 
   function applyRange() {
-    saveStudySettings();
-    showToast(`已应用范围：#${studySettings.start} ~ #${studySettings.end}`);
+    saveStudySettings(true);
+    showToast(`已应用范围：#${studySettings.start} ~ #${studySettings.end}（随机）`);
   }
 
   function expandRangeToAll() {
@@ -1499,8 +1536,13 @@
     else startQuizRound(quizMissedWords);
   }
 
+  let lastActionTime = 0;
   function answerQuiz(known) {
     if (!currentQuizWord) return;
+    const now = Date.now();
+    if (now - lastActionTime < 250) return;
+    lastActionTime = now;
+
     if (known) {
       quizKnowCount++;
       showToast('✅ 会了');
@@ -1614,6 +1656,7 @@
     scheduleCloudPush();
   }
 
+  // 范围内随机打乱待复习词（旧词与新词均随机）
   function getFilteredDueWords() {
     resetDailyNewIfNeeded();
     const now = Date.now();
@@ -1629,7 +1672,8 @@
         else dueOld.push(w);
       }
     });
-    dueNew.sort((a, b) => (getWordNum(a) ?? 999999) - (getWordNum(b) ?? 999999));
+    dueOld.sort((a, b) => getWordRand(a) - getWordRand(b));
+    dueNew.sort((a, b) => getWordRand(a) - getWordRand(b));
     const limit = studySettings.dailyNewLimit || 0;
     const allowedNew = limit > 0 ? Math.max(0, limit - (studySettings.newDoneToday || 0)) : dueNew.length;
     return dueOld.concat(dueNew.slice(0, allowedNew));
@@ -1674,7 +1718,7 @@
     const card = document.getElementById('flashcard');
     card.classList.remove('flipped', 'dragging');
     card.style.transform = '';
-    document.getElementById('rateButtons').style.visibility = 'hidden';
+    document.getElementById('rateButtons').classList.remove('ready');
     for (let q = 0; q < 4; q++) {
       document.getElementById(`iv${q}`).textContent = calcNextInterval(currentWord, q).label;
     }
@@ -1702,8 +1746,42 @@
     const c = document.getElementById('flashcard');
     c.style.transform = '';
     c.classList.toggle('flipped', isFlipped);
-    document.getElementById('rateButtons').style.visibility = isFlipped ? 'visible' : 'hidden';
+    document.getElementById('rateButtons').classList.toggle('ready', isFlipped);
   }
+
+  // ===== iOS 瞬时触控绑定（彻底解决第一次点不跳转的问题） =====
+  function bindFastTap(el, handler) {
+    let startX = 0, startY = 0, moved = false;
+    el.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      moved = false;
+    }, { passive: true });
+    el.addEventListener('touchmove', e => {
+      if (e.touches.length !== 1) return;
+      if (Math.abs(e.touches[0].clientX - startX) > 25 || Math.abs(e.touches[0].clientY - startY) > 25) {
+        moved = true;
+      }
+    }, { passive: true });
+    el.addEventListener('touchend', e => {
+      if (moved) return;
+      e.preventDefault();
+      handler();
+    }, { passive: false });
+    el.addEventListener('click', () => {
+      handler();
+    });
+  }
+
+  document.querySelectorAll('#rateButtons .rate-btn').forEach(btn => {
+    const q = parseInt(btn.dataset.rate, 10);
+    bindFastTap(btn, () => rateWord(q));
+  });
+  document.querySelectorAll('#quizActions button').forEach(btn => {
+    const known = btn.dataset.know === '1';
+    bindFastTap(btn, () => answerQuiz(known));
+  });
 
   // ===== Gemini TTS 多模型自动轮换 + 永久缓存 =====
   const audioCache = new Map();
@@ -1861,7 +1939,11 @@
 
   const RATE_NAMES = ['忘记', '模糊', '记得', '轻松'];
   function rateWord(q) {
-    if (!currentWord) return;
+    if (!currentWord || !isFlipped) return;
+    const now = Date.now();
+    if (now - lastActionTime < 250) return;
+    lastActionTime = now;
+
     const isNew = (currentWord.reps || 0) === 0 && !currentWord.nextReview;
     if (isNew && q > 0) {
       resetDailyNewIfNeeded();
@@ -1872,6 +1954,8 @@
     currentWord.reps = res.reps;
     currentWord.interval = res.interval;
     currentWord.nextReview = res.nextReview;
+    // 如果点“忘记”，重新给一个随机值，1分钟后出现时位置更自然
+    if (q === 0) sessionRandMap.set(currentWord.id, Math.random());
     saveLocal();
     showToast(`${RATE_NAMES[q]} · ${res.label}复习`);
     loadNextCard();
