@@ -38,13 +38,13 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
-    button, .pos-chip, .icon-btn, .rate-btn {
+    button, .pos-chip, .icon-btn, .rate-btn, .seg-btn {
       touch-action: manipulation;
       user-select: none;
       -webkit-user-select: none;
     }
-    button:active, .pos-chip:active, .icon-btn:active, .rate-btn:active {
-      transform: scale(0.92);
+    button:active, .pos-chip:active, .icon-btn:active, .rate-btn:active, .seg-btn:active {
+      transform: scale(0.94);
       opacity: 0.9;
     }
     body {
@@ -131,62 +131,89 @@
       display: block;
     }
 
-    /* 编号范围与每日限量控制条 */
-    .range-bar {
+    /* 极简单行摘要条 */
+    .summary-bar {
       display: flex;
-      flex-direction: column;
-      align-items: stretch;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 10px;
+      border-radius: 14px;
+      padding: 8px 10px 8px 14px;
       margin-bottom: 10px;
-      font-size: 12px;
-      color: var(--muted);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     }
-    .range-bar input[type="number"] {
-      width: 64px;
-      padding: 5px 6px;
+    .summary-text {
+      flex: 1;
+      min-width: 0;
       font-size: 13px;
-      text-align: center;
-      border-radius: 8px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .summary-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pill-btn {
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-    }
-    .range-bar select {
-      width: auto;
-      padding: 5px 6px;
-      font-size: 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-    }
-    .range-bar .apply-btn {
+      border-radius: 999px;
       padding: 5px 10px;
-      border-radius: 8px;
-      border: none;
-      background: var(--primary);
-      color: #fff;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
-    /* 分类多选标签 */
+    /* iOS 风格分段滑块 */
+    .segmented {
+      display: flex;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 3px;
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 弹窗内的胶囊选项组 */
     .pos-chips {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 10px;
     }
     .pos-chip {
       border: 1px solid var(--border);
-      background: var(--card);
+      background: var(--bg);
       color: var(--muted);
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 500;
@@ -199,33 +226,29 @@
       color: #fff;
       font-weight: 600;
     }
-
-    /* 抽背设置条 */
-    .quiz-config {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
+    .filter-section {
+      margin-bottom: 14px;
     }
-    .quiz-config select {
-      width: auto;
-      flex: 1;
-      min-width: 96px;
-      padding: 7px 8px;
-      font-size: 12px;
-      border-radius: 10px;
-      background: var(--card);
-    }
-    .quiz-config button {
-      padding: 7px 12px;
+    .filter-section-title {
       font-size: 12px;
       font-weight: 600;
-      border-radius: 10px;
-      border: none;
-      background: var(--primary);
-      color: #fff;
-      cursor: pointer;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .range-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .range-inline input[type="number"] {
+      width: 82px;
+      padding: 7px 8px;
+      font-size: 14px;
+      text-align: center;
+      border-radius: 8px;
     }
 
     /* 3D 手势卡片 */
@@ -236,6 +259,7 @@
       gap: 4px 10px;
       font-size: 12px;
       color: var(--muted);
+      padding: 0 4px;
       margin-bottom: 8px;
     }
     .card-scene {
@@ -243,8 +267,8 @@
       z-index: 1;
       perspective: 1000px;
       width: 100%;
-      height: 340px;
-      margin: 6px 0 16px;
+      height: 360px;
+      margin: 4px 0 16px;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
@@ -618,7 +642,7 @@
     .modal-box {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 18px;
       width: 100%;
       max-width: 440px;
@@ -705,37 +729,15 @@
 <main>
   <!-- 1. 复习页 -->
   <section id="tab-review" class="tab-pane active">
-    <div class="range-bar">
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
-        <div class="pos-chips" style="margin-bottom:0;" id="reviewScopeChips">
-          <button class="pos-chip active" data-scope="all" onclick="setReviewScope('all')">全部词库</button>
-          <button class="pos-chip" data-scope="range" onclick="setReviewScope('range')">编号范围</button>
-          <button class="pos-chip" data-scope="custom" onclick="setReviewScope('custom')">仅自建词</button>
-        </div>
-        <div style="display:flex; align-items:center; gap:4px;">
-          <select id="dailyNewLimit" onchange="saveStudySettings()">
-            <option value="0">新词不限</option>
-            <option value="10">新词≤10</option>
-            <option value="20">新词≤20</option>
-            <option value="30">新词≤30</option>
-            <option value="40">新词≤40</option>
-          </select>
-          <button class="secondary-btn" style="padding:4px 8px; font-size:12px;" title="重新随机排序" onclick="reshuffleReview(true)">🔀</button>
-        </div>
-      </div>
-      <div id="rangeInputsWrap" style="display:none; align-items:center; gap:6px;">
-        <span>从</span>
-        <input type="number" id="rangeStart" min="1" value="41" />
-        <span>~</span>
-        <input type="number" id="rangeEnd" min="1" value="80" />
-        <button class="apply-btn" onclick="applyRange()">应用范围</button>
+    <div class="summary-bar">
+      <div class="summary-text" id="reviewSummaryText" onclick="openReviewFilterModal()">全部词库 · 待复习 0</div>
+      <div class="summary-actions">
+        <button class="pill-btn" onclick="openReviewFilterModal()">⚙️ 筛选</button>
+        <button class="pill-btn" title="重新随机排序" onclick="reshuffleReview(true)">🔀</button>
       </div>
     </div>
 
-    <div class="pos-chips" id="reviewPosChips"></div>
-
     <div class="stats-bar">
-      <span id="dueCount">待复习：0</span>
       <span id="newTodayCount">今日新词：0</span>
       <span id="totalCount">总词库：0</span>
     </div>
@@ -775,8 +777,8 @@
 
     <div id="emptyReview" class="panel" style="display:none; text-align:center; padding:40px 20px;">
       <div style="font-size:40px; margin-bottom:10px;">🎉</div>
-      <div style="font-size:17px; font-weight:600;" id="emptyReviewTitle">本范围今日任务已完成！</div>
-      <p style="font-size:13px; color:var(--muted);" id="emptyReviewDesc">去「抽背」巩固一下，或者调整上方的范围继续学。</p>
+      <div style="font-size:17px; font-weight:600;">本范围今日任务已完成！</div>
+      <p style="font-size:13px; color:var(--muted);">去「抽背」巩固一下，或者点右上角「⚙️ 筛选」换个范围继续学。</p>
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
         <button class="secondary-btn" onclick="switchTab('quiz')">🎲 去抽背</button>
         <button class="secondary-btn" onclick="expandRangeToAll()">复习全部词库</button>
@@ -786,26 +788,12 @@
 
   <!-- 2. 抽背页 -->
   <section id="tab-quiz" class="tab-pane">
-    <div class="pos-chips" id="quizPosChips"></div>
-
-    <div class="quiz-config">
-      <select id="quizScope" onchange="startQuizRound()">
-        <option value="range" selected>当前范围</option>
-        <option value="custom">仅自建词</option>
-        <option value="all">全部词库</option>
-      </select>
-      <select id="quizSize" onchange="startQuizRound()">
-        <option value="5">抽 5 个</option>
-        <option value="10" selected>抽 10 个</option>
-        <option value="20">抽 20 个</option>
-        <option value="40">抽 40 个</option>
-        <option value="0">全部抽背</option>
-      </select>
-      <select id="quizMode" onchange="startQuizRound()">
-        <option value="weak_first">优先不熟</option>
-        <option value="random">全部随机</option>
-      </select>
-      <button onclick="startQuizRound()">重抽</button>
+    <div class="summary-bar">
+      <div class="summary-text" id="quizSummaryBarText" onclick="openQuizFilterModal()">当前范围 · 抽 10 词 · 优先不熟</div>
+      <div class="summary-actions">
+        <button class="pill-btn" onclick="openQuizFilterModal()">⚙️ 设置</button>
+        <button class="pill-btn" title="重新抽一组" onclick="startQuizRound()">🔀</button>
+      </div>
     </div>
 
     <div class="stats-bar">
@@ -858,7 +846,7 @@
     <div id="emptyQuiz" class="panel" style="display:none; text-align:center; padding:40px 20px;">
       <div style="font-size:40px; margin-bottom:10px;">📭</div>
       <div style="font-size:17px; font-weight:600;">所选范围内暂无单词</div>
-      <p style="font-size:13px; color:var(--muted);">切换上方的词性或选择「全部词库」试试。</p>
+      <p style="font-size:13px; color:var(--muted);">点右上角「⚙️ 设置」切换范围或词性试试。</p>
       <button class="secondary-btn" onclick="selectAllQuizPos()">重置抽背筛选</button>
     </div>
   </section>
@@ -970,6 +958,88 @@
   </section>
 </main>
 
+<!-- 复习筛选弹窗 -->
+<div class="modal-mask" id="reviewFilterModal" onclick="if(event.target===this) closeReviewFilterModal()">
+  <div class="modal-box">
+    <h3 style="margin:0 0 14px;">复习筛选设置</h3>
+
+    <div class="filter-section">
+      <div class="filter-section-title">学习范围</div>
+      <div class="segmented" id="reviewScopeSeg">
+        <button class="seg-btn active" data-scope="all" onclick="setReviewScope('all')">全部词库</button>
+        <button class="seg-btn" data-scope="range" onclick="setReviewScope('range')">编号范围</button>
+        <button class="seg-btn" data-scope="custom" onclick="setReviewScope('custom')">仅自建词</button>
+      </div>
+      <div class="range-inline" id="rangeInputsWrap" style="display:none;">
+        <span>从 #</span>
+        <input type="number" id="rangeStart" min="1" value="41" />
+        <span>到 #</span>
+        <input type="number" id="rangeEnd" min="1" value="80" />
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-section-title">每日新词上限</div>
+      <div class="pos-chips" id="dailyLimitChips">
+        <button class="pos-chip active" data-limit="0" onclick="setDailyLimit(0)">不限</button>
+        <button class="pos-chip" data-limit="10" onclick="setDailyLimit(10)">10 词</button>
+        <button class="pos-chip" data-limit="20" onclick="setDailyLimit(20)">20 词</button>
+        <button class="pos-chip" data-limit="30" onclick="setDailyLimit(30)">30 词</button>
+        <button class="pos-chip" data-limit="40" onclick="setDailyLimit(40)">40 词</button>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-section-title">词性筛选</div>
+      <div class="pos-chips" id="reviewPosChips"></div>
+    </div>
+
+    <button class="primary-btn" style="margin-top:6px;" onclick="applyReviewFilterModal()">完成并应用</button>
+  </div>
+</div>
+
+<!-- 抽背设置弹窗 -->
+<div class="modal-mask" id="quizFilterModal" onclick="if(event.target===this) closeQuizFilterModal()">
+  <div class="modal-box">
+    <h3 style="margin:0 0 14px;">抽背设置</h3>
+
+    <div class="filter-section">
+      <div class="filter-section-title">抽背范围</div>
+      <div class="segmented" id="quizScopeSeg">
+        <button class="seg-btn active" data-qscope="range" onclick="setQuizOption('scope','range')">当前范围</button>
+        <button class="seg-btn" data-qscope="custom" onclick="setQuizOption('scope','custom')">仅自建词</button>
+        <button class="seg-btn" data-qscope="all" onclick="setQuizOption('scope','all')">全部词库</button>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-section-title">每组题量</div>
+      <div class="pos-chips" id="quizSizeChips">
+        <button class="pos-chip" data-qsize="5" onclick="setQuizOption('size',5)">5 词</button>
+        <button class="pos-chip active" data-qsize="10" onclick="setQuizOption('size',10)">10 词</button>
+        <button class="pos-chip" data-qsize="20" onclick="setQuizOption('size',20)">20 词</button>
+        <button class="pos-chip" data-qsize="40" onclick="setQuizOption('size',40)">40 词</button>
+        <button class="pos-chip" data-qsize="0" onclick="setQuizOption('size',0)">全部</button>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-section-title">抽题策略</div>
+      <div class="segmented" id="quizModeSeg">
+        <button class="seg-btn active" data-qmode="weak_first" onclick="setQuizOption('mode','weak_first')">优先不熟</button>
+        <button class="seg-btn" data-qmode="random" onclick="setQuizOption('mode','random')">全部随机</button>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-section-title">词性筛选</div>
+      <div class="pos-chips" id="quizPosChips"></div>
+    </div>
+
+    <button class="primary-btn" style="margin-top:6px;" onclick="applyQuizFilterModal()">开始本组抽背</button>
+  </div>
+</div>
+
 <!-- 安全防误触：导入 JSON 选择弹窗 -->
 <div class="modal-mask" id="importModal" onclick="if(event.target===this) closeImportModal()">
   <div class="modal-box">
@@ -1033,15 +1103,12 @@
   const TIME_ZONE = 'Europe/Paris';
   const POS_LIST = ['名词', '动词', '形容词', '副词', '短语/问候', '其他'];
 
-  // ===== 编号与自建词识别 =====
   function isTopikWord(w) {
     return !!(w && typeof w.id === 'string' && /^topik_(\d+)$/.test(w.id));
   }
 
   function getWordNum(w) {
-    if (isTopikWord(w)) {
-      return parseInt(RegExp.$1, 10);
-    }
+    if (isTopikWord(w)) return parseInt(RegExp.$1, 10);
     return null;
   }
 
@@ -1111,12 +1178,10 @@
     el.classList.add('enter');
   }
 
-  // ===== 本次会话随机排序表（确保范围内真随机，且同一轮不乱跳） =====
+  // ===== 本次会话随机排序表 =====
   const sessionRandMap = new Map();
   function getWordRand(w) {
-    if (!sessionRandMap.has(w.id)) {
-      sessionRandMap.set(w.id, Math.random());
-    }
+    if (!sessionRandMap.has(w.id)) sessionRandMap.set(w.id, Math.random());
     return sessionRandMap.get(w.id);
   }
   function reshuffleReview(notify = false) {
@@ -1126,7 +1191,7 @@
     if (notify) showToast('🔀 已重新随机打乱顺序');
   }
 
-  // ===== 学习范围与每日新词上限设置 =====
+  // ===== 学习范围与每日新词上限 =====
   const defaultSettings = {
     scope: 'all',
     start: 41,
@@ -1150,36 +1215,52 @@
     }
   }
 
-  function setReviewScope(scope, silent = false) {
-    studySettings.scope = scope;
-    document.querySelectorAll('#reviewScopeChips .pos-chip').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.scope === scope);
+  function syncReviewFilterUI() {
+    document.querySelectorAll('#reviewScopeSeg .seg-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.scope === studySettings.scope);
     });
-    document.getElementById('rangeInputsWrap').style.display = scope === 'range' ? 'flex' : 'none';
-    saveStudySettings(true);
-    if (!silent) {
-      if (scope === 'all') showToast('已切换为：全部词库（随机）');
-      else if (scope === 'custom') showToast('已切换为：仅自建词（随机）');
-      else showToast(`已切换为：#${studySettings.start}~#${studySettings.end}（随机）`);
-    }
+    document.getElementById('rangeInputsWrap').style.display = studySettings.scope === 'range' ? 'flex' : 'none';
+    document.getElementById('rangeStart').value = studySettings.start;
+    document.getElementById('rangeEnd').value = studySettings.end;
+    document.querySelectorAll('#dailyLimitChips .pos-chip').forEach(btn => {
+      btn.classList.toggle('active', parseInt(btn.dataset.limit, 10) === (studySettings.dailyNewLimit || 0));
+    });
+    renderReviewPosChips();
   }
 
-  function saveStudySettings(doShuffle = false) {
+  function openReviewFilterModal() {
+    syncReviewFilterUI();
+    document.getElementById('reviewFilterModal').classList.add('show');
+  }
+
+  function closeReviewFilterModal() {
+    document.getElementById('reviewFilterModal').classList.remove('show');
+  }
+
+  function setReviewScope(scope) {
+    studySettings.scope = scope;
+    syncReviewFilterUI();
+  }
+
+  function setDailyLimit(limit) {
+    studySettings.dailyNewLimit = limit;
+    syncReviewFilterUI();
+  }
+
+  function applyReviewFilterModal() {
     studySettings.start = Math.max(1, parseInt(document.getElementById('rangeStart').value, 10) || 1);
     studySettings.end = Math.max(studySettings.start, parseInt(document.getElementById('rangeEnd').value, 10) || 9999);
-    studySettings.dailyNewLimit = parseInt(document.getElementById('dailyNewLimit').value, 10) || 0;
     localStorage.setItem(STUDY_SETTINGS_KEY, JSON.stringify(studySettings));
-    if (doShuffle) reshuffleReview(false);
-    else loadNextCard();
-  }
-
-  function applyRange() {
-    saveStudySettings(true);
-    showToast(`已应用范围：#${studySettings.start} ~ #${studySettings.end}（随机）`);
+    closeReviewFilterModal();
+    reshuffleReview(false);
+    showToast('已更新复习筛选');
   }
 
   function expandRangeToAll() {
-    setReviewScope('all');
+    studySettings.scope = 'all';
+    localStorage.setItem(STUDY_SETTINGS_KEY, JSON.stringify(studySettings));
+    reshuffleReview(false);
+    showToast('已切换为全部词库');
   }
 
   const DEFAULT_WORDS = [
@@ -1217,9 +1298,7 @@
         q.onsuccess = () => r(q.result || null);
         q.onerror = () => r(null);
       });
-    } catch {
-      return null;
-    }
+    } catch { return null; }
   }
 
   async function idbSetAudio(text, dataUrl) {
@@ -1283,11 +1362,8 @@
     const icon = document.getElementById('refreshIcon');
     if (icon) icon.classList.add('spinning');
     setTimeout(() => {
-      try {
-        window.location.reload(true);
-      } catch {
-        window.location.href = window.location.pathname + '?t=' + Date.now();
-      }
+      try { window.location.reload(true); }
+      catch { window.location.href = window.location.pathname + '?t=' + Date.now(); }
     }, 250);
   }
 
@@ -1303,42 +1379,24 @@
       const code = ch.charCodeAt(0);
       if (code >= 0xAC00 && code <= 0xD7A3) {
         const s = code - 0xAC00;
-        items.push({
-          type: 'hangul',
-          cho: Math.floor(s / 588),
-          jung: Math.floor((s % 588) / 28),
-          jong: JONG_CHAR[s % 28]
-        });
+        items.push({ type: 'hangul', cho: Math.floor(s / 588), jung: Math.floor((s % 588) / 28), jong: JONG_CHAR[s % 28] });
       } else {
         items.push({ type: 'other', char: ch });
       }
     }
     for (let i = 0; i < items.length - 1; i++) {
-      const cur = items[i];
-      const next = items[i + 1];
+      const cur = items[i], next = items[i + 1];
       if (cur.type !== 'hangul' || next.type !== 'hangul') continue;
-      const cJ = cur.jong;
-      const nCho = next.cho;
+      const cJ = cur.jong, nCho = next.cho;
       if (cJ === 'ㅎ' && nCho === 11) { cur.jong = ''; continue; }
-      if (cJ === 'ㅎ' && (nCho === 0 || nCho === 3 || nCho === 12)) {
-        cur.jong = '';
-        next.cho = nCho === 0 ? 15 : nCho === 3 ? 16 : 14;
-        continue;
-      }
-      if ((cJ === 'ㄱ' || cJ === 'ㄷ' || cJ === 'ㅂ') && nCho === 18) {
-        cur.jong = '';
-        next.cho = cJ === 'ㄱ' ? 15 : cJ === 'ㄷ' ? 16 : 17;
-        continue;
-      }
+      if (cJ === 'ㅎ' && (nCho === 0 || nCho === 3 || nCho === 12)) { cur.jong = ''; next.cho = nCho === 0 ? 15 : nCho === 3 ? 16 : 14; continue; }
+      if ((cJ === 'ㄱ' || cJ === 'ㄷ' || cJ === 'ㅂ') && nCho === 18) { cur.jong = ''; next.cho = cJ === 'ㄱ' ? 15 : cJ === 'ㄷ' ? 16 : 17; continue; }
       if ((cJ === 'ㄱ' || cJ === 'ㄲ' || cJ === 'ㅋ') && (nCho === 2 || nCho === 6)) { cur.jong = 'ㅇ'; continue; }
       if (['ㄷ','ㅅ','ㅆ','ㅈ','ㅊ','ㅌ'].includes(cJ) && (nCho === 2 || nCho === 6)) { cur.jong = 'ㄴ'; continue; }
       if ((cJ === 'ㅂ' || cJ === 'ㅍ') && (nCho === 2 || nCho === 6)) { cur.jong = 'ㅁ'; continue; }
       if (cJ && cJ !== 'ㅇ' && nCho === 11) {
         const lm = {'ㄱ':0,'ㄲ':1,'ㄴ':2,'ㄷ':3,'ㄹ':5,'ㅁ':6,'ㅂ':7,'ㅅ':9,'ㅆ':10,'ㅈ':12,'ㅊ':14,'ㅋ':15,'ㅌ':16,'ㅍ':17};
-        if (lm[cJ] !== undefined) {
-          cur.jong = '';
-          next.cho = lm[cJ];
-        }
+        if (lm[cJ] !== undefined) { cur.jong = ''; next.cho = lm[cJ]; }
       }
     }
     return items.map(it => it.type !== 'hangul' ? it.char : CHO_INIT[it.cho] + JUNG[it.jung] + (JONG_ROM[it.jong] || '')).join('');
@@ -1367,16 +1425,10 @@
 
   function checkKoreanInput(korean, excludeId = null) {
     const warnings = [];
-    if (/[\u1100-\u11FF\u3130-\u318F]/.test(korean)) {
-      warnings.push('• 检测到未拼完整的韩文字母（如 ㄱ、ㅏ 等）');
-    }
-    if (/[A-Za-z\u4E00-\u9FFF]/.test(korean)) {
-      warnings.push('• 韩文单词里混入了英文或中文字符');
-    }
+    if (/[\u1100-\u11FF\u3130-\u318F]/.test(korean)) warnings.push('• 检测到未拼完整的韩文字母（如 ㄱ、ㅏ 等）');
+    if (/[A-Za-z\u4E00-\u9FFF]/.test(korean)) warnings.push('• 韩文单词里混入了英文或中文字符');
     const dup = words.find(w => w.korean === korean && w.id !== excludeId);
-    if (dup) {
-      warnings.push(`• 词库里已经存在 ${getWordLabel(dup)}「${dup.korean}」（意思：${dup.meaning}）`);
-    }
+    if (dup) warnings.push(`• 词库里已经存在 ${getWordLabel(dup)}「${dup.korean}」（意思：${dup.meaning}）`);
     if (warnings.length > 0) {
       return confirm(`⚠️ 发现以下可能的手误：\n\n${warnings.join('\n')}\n\n确定仍要保存吗？点「取消」可以回去修改。`);
     }
@@ -1385,12 +1437,8 @@
 
   // ===== 记忆曲线 =====
   function calcNextInterval(w, q) {
-    const reps = w.reps || 0;
-    const iv = w.interval || 0;
-    const ease = w.ease || 2.5;
-    if (q === 0) {
-      return { reps: 0, interval: 0, nextReview: Date.now() + 60000, label: '1分钟' };
-    }
+    const reps = w.reps || 0, iv = w.interval || 0, ease = w.ease || 2.5;
+    if (q === 0) return { reps: 0, interval: 0, nextReview: Date.now() + 60000, label: '1分钟' };
     if (q === 1) {
       const nextIv = Math.max(iv + 1, Math.round((iv || 1) * 1.2));
       return { reps, interval: nextIv, nextReview: getNextParisDayStart(nextIv), label: nextIv === 1 ? '明天' : `${nextIv}天后` };
@@ -1405,13 +1453,9 @@
     return { reps: nr, interval: nextIv, nextReview: getNextParisDayStart(nextIv), label: `${nextIv}天后` };
   }
 
-  function getMasteryScore(w) {
-    return (w.interval || 0) * 10 + (w.reps || 0);
-  }
-
+  function getMasteryScore(w) { return (w.interval || 0) * 10 + (w.reps || 0); }
   function getMasteryBadge(w) {
-    const iv = w.interval || 0;
-    const reps = w.reps || 0;
+    const iv = w.interval || 0, reps = w.reps || 0;
     if (iv >= 7 || reps >= 3) return { label: `熟练 (${iv}天)`, cls: 'm-mastered' };
     if (iv >= 3 || reps === 2) return { label: `熟悉 (${iv}天)`, cls: 'm-familiar' };
     if (iv >= 1 || reps === 1) return { label: `初学 (${iv}天)`, cls: 'm-learn' };
@@ -1424,19 +1468,14 @@
   function saveReviewPos() { localStorage.setItem(REVIEW_POS_KEY, JSON.stringify(selectedReviewPos)); }
 
   function toggleReviewPos(pos) {
-    if (pos === 'ALL') {
-      selectedReviewPos = [...POS_LIST];
-    } else if (isAllPosSelected()) {
-      selectedReviewPos = [pos];
-    } else if (selectedReviewPos.includes(pos)) {
+    if (pos === 'ALL') selectedReviewPos = [...POS_LIST];
+    else if (isAllPosSelected()) selectedReviewPos = [pos];
+    else if (selectedReviewPos.includes(pos)) {
       selectedReviewPos = selectedReviewPos.filter(p => p !== pos);
       if (!selectedReviewPos.length) selectedReviewPos = [...POS_LIST];
-    } else {
-      selectedReviewPos.push(pos);
-    }
+    } else selectedReviewPos.push(pos);
     saveReviewPos();
     renderReviewPosChips();
-    loadNextCard();
   }
 
   function renderReviewPosChips() {
@@ -1449,38 +1488,60 @@
 
   // ===== 科学抽背页 =====
   let selectedQuizPos = JSON.parse(localStorage.getItem(QUIZ_POS_KEY) || 'null') || [...POS_LIST];
-  let quizDeck = [];
-  let quizIndex = 0;
-  let quizKnowCount = 0;
-  let quizMissedWords = [];
-  let currentQuizWord = null;
-  let isQuizFlipped = false;
+  let quizSettings = { scope: 'range', size: 10, mode: 'weak_first' };
+  let quizDeck = [], quizIndex = 0, quizKnowCount = 0, quizMissedWords = [], currentQuizWord = null, isQuizFlipped = false;
 
   function isAllQuizPosSelected() { return selectedQuizPos.length === POS_LIST.length; }
   function saveQuizPos() { localStorage.setItem(QUIZ_POS_KEY, JSON.stringify(selectedQuizPos)); }
 
+  function syncQuizFilterUI() {
+    document.querySelectorAll('#quizScopeSeg .seg-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.qscope === quizSettings.scope);
+    });
+    document.querySelectorAll('#quizSizeChips .pos-chip').forEach(btn => {
+      btn.classList.toggle('active', parseInt(btn.dataset.qsize, 10) === quizSettings.size);
+    });
+    document.querySelectorAll('#quizModeSeg .seg-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.qmode === quizSettings.mode);
+    });
+    renderQuizPosChips();
+  }
+
+  function openQuizFilterModal() {
+    syncQuizFilterUI();
+    document.getElementById('quizFilterModal').classList.add('show');
+  }
+
+  function closeQuizFilterModal() {
+    document.getElementById('quizFilterModal').classList.remove('show');
+  }
+
+  function setQuizOption(key, val) {
+    quizSettings[key] = val;
+    syncQuizFilterUI();
+  }
+
+  function applyQuizFilterModal() {
+    closeQuizFilterModal();
+    startQuizRound();
+  }
+
   function selectAllQuizPos() {
     selectedQuizPos = [...POS_LIST];
-    document.getElementById('quizScope').value = 'all';
+    quizSettings.scope = 'all';
     saveQuizPos();
-    renderQuizPosChips();
     startQuizRound();
   }
 
   function toggleQuizPos(pos) {
-    if (pos === 'ALL') {
-      selectedQuizPos = [...POS_LIST];
-    } else if (isAllQuizPosSelected()) {
-      selectedQuizPos = [pos];
-    } else if (selectedQuizPos.includes(pos)) {
+    if (pos === 'ALL') selectedQuizPos = [...POS_LIST];
+    else if (isAllQuizPosSelected()) selectedQuizPos = [pos];
+    else if (selectedQuizPos.includes(pos)) {
       selectedQuizPos = selectedQuizPos.filter(p => p !== pos);
       if (!selectedQuizPos.length) selectedQuizPos = [...POS_LIST];
-    } else {
-      selectedQuizPos.push(pos);
-    }
+    } else selectedQuizPos.push(pos);
     saveQuizPos();
     renderQuizPosChips();
-    startQuizRound();
   }
 
   function renderQuizPosChips() {
@@ -1489,6 +1550,18 @@
     const all = isAllQuizPosSelected();
     c.innerHTML = `<button class="pos-chip ${all ? 'active' : ''}" onclick="toggleQuizPos('ALL')">全部</button>` +
       POS_LIST.map(p => `<button class="pos-chip ${!all && selectedQuizPos.includes(p) ? 'active' : ''}" onclick="toggleQuizPos('${p}')">${p}</button>`).join('');
+  }
+
+  function updateQuizSummaryBar() {
+    const scopeMap = {
+      range: `#${studySettings.start}~#${studySettings.end}`,
+      custom: '仅自建词',
+      all: '全部词库'
+    };
+    const sizeText = quizSettings.size > 0 ? `抽 ${quizSettings.size} 词` : '全部抽背';
+    const modeText = quizSettings.mode === 'weak_first' ? '优先不熟' : '全部随机';
+    const posText = isAllQuizPosSelected() ? '' : ` · ${selectedQuizPos.slice(0, 2).join('/')}${selectedQuizPos.length > 2 ? '等' : ''}`;
+    document.getElementById('quizSummaryBarText').textContent = `${scopeMap[quizSettings.scope]} · ${sizeText} · ${modeText}${posText}`;
   }
 
   function shuffleArray(arr) {
@@ -1501,26 +1574,24 @@
   }
 
   function startQuizRound(customPool = null) {
+    updateQuizSummaryBar();
     let pool;
     if (customPool) {
       pool = shuffleArray(customPool);
     } else {
-      const scope = document.getElementById('quizScope').value;
       const filtered = words.filter(w => {
         const num = getWordNum(w);
         let matchScope = true;
-        if (scope === 'range') matchScope = num !== null && num >= studySettings.start && num <= studySettings.end;
-        else if (scope === 'custom') matchScope = num === null;
+        if (quizSettings.scope === 'range') matchScope = num !== null && num >= studySettings.start && num <= studySettings.end;
+        else if (quizSettings.scope === 'custom') matchScope = num === null;
         return matchScope && selectedQuizPos.includes(w.pos || '其他');
       });
-      const mode = document.getElementById('quizMode').value;
-      const size = parseInt(document.getElementById('quizSize').value, 10) || 0;
       const shuffled = shuffleArray(filtered);
-      if (mode === 'weak_first') {
+      if (quizSettings.mode === 'weak_first') {
         shuffled.sort((a, b) => getMasteryScore(a) - getMasteryScore(b));
-        pool = shuffleArray(size > 0 ? shuffled.slice(0, size) : shuffled);
+        pool = shuffleArray(quizSettings.size > 0 ? shuffled.slice(0, quizSettings.size) : shuffled);
       } else {
-        pool = size > 0 ? shuffled.slice(0, size) : shuffled;
+        pool = quizSettings.size > 0 ? shuffled.slice(0, quizSettings.size) : shuffled;
       }
     }
     quizDeck = pool;
@@ -1645,9 +1716,7 @@
     if (!url) return;
     if (cloudPushTimer) clearTimeout(cloudPushTimer);
     document.getElementById('syncStatus').textContent = '⏳ 待同步...';
-    cloudPushTimer = setTimeout(() => {
-      pushToCloud(true);
-    }, 2000);
+    cloudPushTimer = setTimeout(() => pushToCloud(true), 2000);
   }
 
   function saveLocal() {
@@ -1656,7 +1725,6 @@
     scheduleCloudPush();
   }
 
-  // 范围内随机打乱待复习词（旧词与新词均随机）
   function getFilteredDueWords() {
     resetDailyNewIfNeeded();
     const now = Date.now();
@@ -1683,9 +1751,11 @@
     resetDailyNewIfNeeded();
     const due = getFilteredDueWords();
     let scopeLabel = `#${studySettings.start}~#${studySettings.end}`;
-    if (studySettings.scope === 'custom') scopeLabel = '自建词';
-    else if (studySettings.scope === 'all') scopeLabel = '全部';
-    document.getElementById('dueCount').textContent = `${scopeLabel} 待复习：${due.length}`;
+    if (studySettings.scope === 'custom') scopeLabel = '仅自建词';
+    else if (studySettings.scope === 'all') scopeLabel = '全部词库';
+    const posText = isAllPosSelected() ? '' : ` · ${selectedReviewPos.slice(0, 2).join('/')}${selectedReviewPos.length > 2 ? '等' : ''}`;
+    document.getElementById('reviewSummaryText').textContent = `${scopeLabel}${posText} · 剩 ${due.length} 词`;
+
     const lim = studySettings.dailyNewLimit || 0;
     document.getElementById('newTodayCount').textContent = lim > 0
       ? `今日新词：${studySettings.newDoneToday || 0}/${lim}`
@@ -1697,8 +1767,8 @@
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
     document.getElementById(`tab-${tab}`).classList.add('active');
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    if (tab === 'review') { renderReviewPosChips(); loadNextCard(); }
-    if (tab === 'quiz') { renderQuizPosChips(); startQuizRound(); }
+    if (tab === 'review') loadNextCard();
+    if (tab === 'quiz') startQuizRound();
     if (tab === 'list') { renderList(); updateCacheStatus(); }
   }
 
@@ -1749,7 +1819,7 @@
     document.getElementById('rateButtons').classList.toggle('ready', isFlipped);
   }
 
-  // ===== iOS 瞬时触控绑定（彻底解决第一次点不跳转的问题） =====
+  // ===== iOS 瞬时触控绑定 =====
   function bindFastTap(el, handler) {
     let startX = 0, startY = 0, moved = false;
     el.addEventListener('touchstart', e => {
@@ -1760,18 +1830,14 @@
     }, { passive: true });
     el.addEventListener('touchmove', e => {
       if (e.touches.length !== 1) return;
-      if (Math.abs(e.touches[0].clientX - startX) > 25 || Math.abs(e.touches[0].clientY - startY) > 25) {
-        moved = true;
-      }
+      if (Math.abs(e.touches[0].clientX - startX) > 25 || Math.abs(e.touches[0].clientY - startY) > 25) moved = true;
     }, { passive: true });
     el.addEventListener('touchend', e => {
       if (moved) return;
       e.preventDefault();
       handler();
     }, { passive: false });
-    el.addEventListener('click', () => {
-      handler();
-    });
+    el.addEventListener('click', () => handler());
   }
 
   document.querySelectorAll('#rateButtons .rate-btn').forEach(btn => {
@@ -1843,8 +1909,7 @@
       } else {
         setSoundState('loading');
         const models = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts', 'gemini-2.5-flash-tts'];
-        let inlineData = null;
-        let lastErr = null;
+        let inlineData = null, lastErr = null;
         for (const m of models) {
           try {
             const res = await fetch(
@@ -1868,9 +1933,7 @@
             const data = await res.json();
             const cand = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
             if (cand && cand.data) { inlineData = cand; break; }
-          } catch (e) {
-            lastErr = e;
-          }
+          } catch (e) { lastErr = e; }
         }
         if (!inlineData) throw lastErr || new Error('所有 TTS 模型均无音频返回');
         dataUrl = `data:${inlineData.mimeType || 'audio/wav'};base64,${inlineData.data}`;
@@ -1954,7 +2017,6 @@
     currentWord.reps = res.reps;
     currentWord.interval = res.interval;
     currentWord.nextReview = res.nextReview;
-    // 如果点“忘记”，重新给一个随机值，1分钟后出现时位置更自然
     if (q === 0) sessionRandMap.set(currentWord.id, Math.random());
     saveLocal();
     showToast(`${RATE_NAMES[q]} · ${res.label}复习`);
@@ -1972,16 +2034,8 @@
     if (!checkKoreanInput(korean)) return;
     words.unshift({
       id: `custom_${Date.now()}`,
-      korean,
-      rom,
-      meaning,
-      reading,
-      pos,
-      example,
-      reps: 0,
-      interval: 0,
-      ease: 2.5,
-      nextReview: 0
+      korean, rom, meaning, reading, pos, example,
+      reps: 0, interval: 0, ease: 2.5, nextReview: 0
     });
     saveLocal();
     document.getElementById('inKorean').value = '';
@@ -2046,7 +2100,6 @@
     showToast(`已删除「${t.korean}」`);
   }
 
-  // ===== 搜索防抖渲染词库 =====
   let searchTimer = null;
   function debouncedRenderList() {
     if (searchTimer) clearTimeout(searchTimer);
@@ -2074,13 +2127,9 @@
       return matchKw && (posFilter === 'ALL' || (w.pos || '其他') === posFilter);
     });
 
-    if (sortOrder === 'num_asc') {
-      filtered.sort((a, b) => (getWordNum(a) ?? 999999) - (getWordNum(b) ?? 999999));
-    } else if (sortOrder === 'mastery_desc') {
-      filtered.sort((a, b) => getMasteryScore(b) - getMasteryScore(a));
-    } else if (sortOrder === 'mastery_asc') {
-      filtered.sort((a, b) => getMasteryScore(a) - getMasteryScore(b));
-    }
+    if (sortOrder === 'num_asc') filtered.sort((a, b) => (getWordNum(a) ?? 999999) - (getWordNum(b) ?? 999999));
+    else if (sortOrder === 'mastery_desc') filtered.sort((a, b) => getMasteryScore(b) - getMasteryScore(a));
+    else if (sortOrder === 'mastery_asc') filtered.sort((a, b) => getMasteryScore(a) - getMasteryScore(b));
 
     document.getElementById('wordListTitle').textContent = (kw || posFilter !== 'ALL' || sourceFilter !== 'ALL')
       ? `我的词库 (${filtered.length} / ${words.length})`
@@ -2125,7 +2174,6 @@
     a.click();
   }
 
-  // ===== 安全防误触导入弹窗（支持合并覆盖内容但保留进度） =====
   let pendingImportData = null;
   function importJSON(e) {
     const file = e.target.files[0];
@@ -2158,8 +2206,7 @@
       const shouldUpdate = document.getElementById('overwriteContentCheck').checked;
       const byKorean = new Map();
       words.forEach((w, i) => byKorean.set(w.korean, i));
-      let added = 0;
-      let updated = 0;
+      let added = 0, updated = 0;
 
       pendingImportData.forEach((item, idx) => {
         if (!item || !item.korean || !item.meaning) return;
@@ -2276,13 +2323,10 @@
     document.getElementById('geminiStatus').textContent = '✅ 已保存 Gemini Key，4 个 TTS 模型将自动轮换并缓存';
   }
 
-  document.getElementById('rangeStart').value = studySettings.start;
-  document.getElementById('rangeEnd').value = studySettings.end;
-  document.getElementById('dailyNewLimit').value = studySettings.dailyNewLimit;
   updateCacheStatus();
-  renderReviewPosChips();
-  renderQuizPosChips();
-  setReviewScope(studySettings.scope || 'all', true);
+  syncReviewFilterUI();
+  syncQuizFilterUI();
+  reshuffleReview(false);
 </script>
 </body>
 </html>
