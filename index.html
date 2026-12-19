@@ -45,7 +45,7 @@
       opacity: 0.9;
     }
     body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Apple SD Gothic Neo", "Hiragino Sans", sans-serif;
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", sans-serif;
       background: var(--bg); color: var(--text);
       min-height: 100vh; display: flex; flex-direction: column;
     }
@@ -83,10 +83,7 @@
       white-space: nowrap;
       box-shadow: 0 6px 20px rgba(0,0,0,0.18);
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     main {
       flex: 1; padding: 16px; max-width: 520px; width: 100%; margin: 0 auto;
@@ -96,39 +93,20 @@
     .tab-pane.active { display: block; }
 
     /* 分类多选标签 */
-    .pos-chips {
-      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
-    }
+    .pos-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .pos-chip {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 500; cursor: pointer;
       transition: all 0.12s ease;
     }
-    .pos-chip.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-      font-weight: 600;
-    }
+    .pos-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
 
     /* 抽背设置条 */
-    .quiz-config {
-      display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
-    }
-    .quiz-config select {
-      width: auto; flex: 1; min-width: 110px; padding: 7px 10px; font-size: 13px;
-      border-radius: 10px; background: var(--card);
-    }
+    .quiz-config { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .quiz-config select { width: auto; flex: 1; min-width: 110px; padding: 7px 10px; font-size: 13px; border-radius: 10px; background: var(--card); }
     .quiz-config button {
       padding: 7px 12px; font-size: 13px; font-weight: 600;
       border-radius: 10px; border: none; background: var(--primary); color: #fff; cursor: pointer;
-      transition: transform 0.1s ease;
     }
 
     /* 3D 手势卡片 */
@@ -163,7 +141,9 @@
     }
     .word-kr { font-size: 44px; font-weight: 700; margin: 6px 0; letter-spacing: 1px; }
     .word-rom { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
-    .word-meaning { font-size: 34px; font-weight: 700; margin: 4px 0 12px; line-height: 1.25; }
+    .word-meaning { font-size: 32px; font-weight: 700; margin: 6px 0 12px; line-height: 1.5; }
+    .word-meaning ruby { ruby-position: over; }
+    .word-meaning rt { font-size: 14px; font-weight: 500; color: var(--primary); letter-spacing: 0.5px; }
     .example-box {
       font-size: 14px; color: var(--muted); background: var(--bg);
       padding: 10px 14px; border-radius: 12px; width: 100%; margin-top: 6px;
@@ -181,7 +161,6 @@
       border: none; border-radius: 12px; padding: 14px 4px; color: #fff;
       font-weight: 600; font-size: 14px; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: 4px;
-      transition: transform 0.1s ease, opacity 0.1s ease;
       box-shadow: 0 4px 10px rgba(0,0,0,0.08);
     }
     .rate-btn span { font-size: 11px; opacity: 0.92; font-weight: 400; }
@@ -195,24 +174,14 @@
     .quiz-actions button {
       border: none; border-radius: 14px; padding: 14px 10px; color: #fff;
       font-weight: 700; font-size: 16px; cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.1s ease;
       box-shadow: 0 4px 10px rgba(0,0,0,0.08);
     }
     .btn-miss { background: var(--danger); }
     .btn-know { background: var(--ok); }
 
-    /* 抽背成绩单 */
-    .quiz-score {
-      font-size: 42px; font-weight: 800; color: var(--primary); margin: 6px 0;
-    }
-    .miss-list {
-      text-align: left; margin-top: 14px; max-height: 220px; overflow-y: auto;
-      border-top: 1px solid var(--border); padding-top: 8px;
-    }
-    .miss-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px;
-    }
+    .quiz-score { font-size: 42px; font-weight: 800; color: var(--primary); margin: 6px 0; }
+    .miss-list { text-align: left; margin-top: 14px; max-height: 220px; overflow-y: auto; border-top: 1px solid var(--border); padding-top: 8px; }
+    .miss-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px; }
     .miss-item:last-child { border-bottom: none; }
 
     /* 表单与列表 */
@@ -225,27 +194,18 @@
     .primary-btn {
       width: 100%; padding: 12px; border: none; border-radius: 12px;
       background: var(--primary); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 14px;
-      transition: transform 0.1s ease;
     }
     .secondary-btn {
       padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px;
       background: var(--bg); color: var(--text); font-size: 13px; cursor: pointer;
-      transition: transform 0.1s ease;
     }
-    .filter-row {
-      display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; margin-bottom: 10px;
-    }
+    .filter-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; margin-bottom: 10px; }
     .filter-row select { padding: 7px 10px; font-size: 13px; }
-    .word-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 0; border-bottom: 1px solid var(--border); gap: 8px;
-    }
+    .word-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 8px; }
     .word-item:last-child { border-bottom: none; }
     .word-item-kr { font-size: 17px; font-weight: 700; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .word-item-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .mastery-tag {
-      font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 600;
-    }
+    .mastery-tag { font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
     .m-new { background: #e2e8f0; color: #475569; }
     .m-learn { background: #fef3c7; color: #b45309; }
     .m-familiar { background: #dbeafe; color: #1d4ed8; }
@@ -256,62 +216,30 @@
     [data-theme="dark"] .m-mastered { background: #064e3b; color: #a7f3d0; }
 
     /* 编辑弹窗 */
-    .modal-mask {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
-    }
+    .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-mask.show { display: flex; }
-    .modal-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
-    }
+    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
     .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
     .modal-actions button { flex: 1; margin-top: 0; }
 
-    /* 底部悬浮导航（4 项） */
+    /* 底部悬浮导航 */
     nav {
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
+      position: fixed; left: 50%; transform: translateX(-50%);
       bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-      width: calc(100% - 24px);
-      max-width: 480px;
-      background: var(--nav-bg);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 22px;
+      width: calc(100% - 24px); max-width: 480px;
+      background: var(--nav-bg); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 22px;
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
-      display: flex;
-      justify-content: space-between;
-      padding: 6px;
-      gap: 4px;
-      z-index: 50;
+      display: flex; justify-content: space-between; padding: 6px; gap: 4px; z-index: 50;
     }
     nav button {
-      flex: 1;
-      background: transparent;
-      border: none;
-      border-radius: 16px;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 500;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      cursor: pointer;
-      padding: 8px 4px;
-      transition: all 0.15s ease;
+      flex: 1; background: transparent; border: none; border-radius: 16px;
+      color: var(--muted); font-size: 11px; font-weight: 500;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      cursor: pointer; padding: 8px 4px;
     }
     nav button .nav-icon { font-size: 18px; line-height: 1; }
-    nav button.active {
-      background: var(--primary-light);
-      color: var(--primary);
-      font-weight: 600;
-    }
+    nav button.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
     .sync-status { font-size: 12px; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
@@ -331,7 +259,6 @@
   <!-- 1. 复习页 -->
   <section id="tab-review" class="tab-pane active">
     <div class="pos-chips" id="reviewPosChips"></div>
-
     <div class="stats-bar">
       <span id="dueCount">待复习：0</span>
       <span id="totalCount">总词库：0</span>
@@ -358,9 +285,9 @@
 
       <div class="rate-grid" id="rateButtons" style="visibility:hidden;">
         <button class="rate-btn btn-again" onclick="rateWord(0)">忘记<span id="iv0">1分钟</span></button>
-        <button class="rate-btn btn-hard" onclick="rateWord(1)">模糊<span id="iv1">1天</span></button>
-        <button class="rate-btn btn-good" onclick="rateWord(2)">记得<span id="iv2">3天</span></button>
-        <button class="rate-btn btn-easy" onclick="rateWord(3)">轻松<span id="iv3">7天</span></button>
+        <button class="rate-btn btn-hard" onclick="rateWord(1)">模糊<span id="iv1">明天</span></button>
+        <button class="rate-btn btn-good" onclick="rateWord(2)">记得<span id="iv2">3天后</span></button>
+        <button class="rate-btn btn-easy" onclick="rateWord(3)">轻松<span id="iv3">7天后</span></button>
       </div>
     </div>
 
@@ -375,7 +302,7 @@
     </div>
   </section>
 
-  <!-- 2. 抽背页（定量分组 + 会/不会记录 + 错词结算与重测） -->
+  <!-- 2. 抽背页 -->
   <section id="tab-quiz" class="tab-pane">
     <div class="pos-chips" id="quizPosChips"></div>
 
@@ -424,7 +351,6 @@
       </div>
     </div>
 
-    <!-- 抽背本组结算单 -->
     <div id="quizSummary" class="panel" style="display:none; text-align:center; padding:26px 18px;">
       <div style="font-size:14px; color:var(--muted);">本组抽背完成！</div>
       <div class="quiz-score" id="quizAccuracy">100%</div>
@@ -455,8 +381,10 @@
       <input type="text" id="inKorean" placeholder="例如：감사합니다" oninput="autoFillRom()" />
       <label>罗马音 / 发音提示（自动按音变规则生成，可手动修改）</label>
       <input type="text" id="inRom" placeholder="输入韩文后自动生成" />
-      <label>意思 *</label>
-      <input type="text" id="inMeaning" placeholder="用中文、日语或任何语言填写释义" />
+      <label>意思 *（日语汉字 / 中文等）</label>
+      <input type="text" id="inMeaning" placeholder="例如：感謝する / 店 / はさみ" />
+      <label>日语读音 / 注音（选填，纯假名词直接留空）</label>
+      <input type="text" id="inReading" placeholder="例如：かんしゃする / みせ" />
       <label>词性</label>
       <select id="inPos">
         <option value="名词">名词</option>
@@ -551,6 +479,8 @@
     <input type="text" id="editRom" />
     <label>意思 *</label>
     <input type="text" id="editMeaning" />
+    <label>日语读音 / 注音（选填，纯假名词留空）</label>
+    <input type="text" id="editReading" placeholder="例如：みせ / かんしゃする" />
     <label>词性</label>
     <select id="editPos">
       <option value="名词">名词</option>
@@ -585,6 +515,24 @@
   const TIME_ZONE = 'Europe/Paris';
   const POS_LIST = ['名词', '动词', '形容词', '副词', '短语/问候', '其他'];
 
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+  }
+
+  // 把「意思」和「日语读音」优雅地合在一起显示（Ruby 上方注音）
+  function renderMeaningHTML(w) {
+    const meaning = escapeHtml(w.meaning || '');
+    const reading = (w.reading || '').trim();
+    if (!reading) return meaning;
+    return `<ruby>${meaning}<rt>${escapeHtml(reading)}</rt></ruby>`;
+  }
+
+  function renderMeaningInlineText(w) {
+    const m = w.meaning || '';
+    const r = (w.reading || '').trim();
+    return r ? `${m}（${r}）` : m;
+  }
+
   function getParisTimeStr() {
     return new Date().toLocaleTimeString('zh-CN', { timeZone: TIME_ZONE, hour12: false });
   }
@@ -593,19 +541,15 @@
     return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(dateObj);
   }
 
-  // 计算「巴黎时间自然日」往后 N 天的凌晨 0 点时间戳
   function getNextParisDayStart(daysToAdd) {
-    const todayStr = getParisDateStr(new Date()); // e.g. "2026-12-19"
+    const todayStr = getParisDateStr(new Date());
     const [y, m, d] = todayStr.split('-').map(Number);
-    // 用 UTC 作为基准加上天数，然后取该日巴黎时间 00:00 的近似时间戳
     const targetUtc = new Date(Date.UTC(y, m - 1, d + daysToAdd, 12, 0, 0));
     const parisHour = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, hour: '2-digit', hour12: false }).format(targetUtc), 10);
-    // 回到该自然日的 00:00:00
     targetUtc.setUTCHours(targetUtc.getUTCHours() - parisHour, 0, 0, 0);
     return targetUtc.getTime();
   }
 
-  // 轻提示 Toast
   let toastTimer = null;
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -620,17 +564,17 @@
     const el = document.getElementById(sceneId);
     if (!el) return;
     el.classList.remove('enter');
-    void el.offsetWidth; // 强制重绘以重新播放动画
+    void el.offsetWidth;
     el.classList.add('enter');
   }
 
   const DEFAULT_WORDS = [
-    { id: '1', korean: '안녕하세요', rom: 'annyeonghaseyo', meaning: '你好', pos: '短语/问候', example: '안녕하세요, 반갑습니다.', reps: 0, interval: 0, ease: 2.5, nextReview: 0 },
-    { id: '2', korean: '감사합니다', rom: 'gamsahamnida', meaning: '谢谢', pos: '短语/问候', example: '도와주셔서 감사합니다.', reps: 0, interval: 0, ease: 2.5, nextReview: 0 },
-    { id: '3', korean: '물', rom: 'mul', meaning: '水', pos: '名词', example: '물 한 잔 주세요.', reps: 0, interval: 0, ease: 2.5, nextReview: 0 }
+    { id: '1', korean: '안녕하세요', rom: 'annyeonghaseyo', meaning: '你好', reading: '', pos: '短语/问候', example: '안녕하세요, 반갑습니다.', reps: 0, interval: 0, ease: 2.5, nextReview: 0 },
+    { id: '2', korean: '감사합니다', rom: 'gamsahamnida', meaning: '谢谢', reading: '', pos: '短语/问候', example: '도와주셔서 감사합니다.', reps: 0, interval: 0, ease: 2.5, nextReview: 0 },
+    { id: '3', korean: '물', rom: 'mul', meaning: '水', reading: 'みず', pos: '名词', example: '물 한 잔 주세요.', reps: 0, interval: 0, ease: 2.5, nextReview: 0 }
   ];
 
-  // ===== IndexedDB 永久音频缓存（删词时同步删掉对应缓存） =====
+  // ===== IndexedDB 永久音频缓存 =====
   const AUDIO_DB_NAME = 'hangul_audio_cache_v1';
   const AUDIO_STORE = 'audios';
   let audioDbPromise = null;
@@ -642,9 +586,7 @@
       const req = indexedDB.open(AUDIO_DB_NAME, 1);
       req.onupgradeneeded = e => {
         const db = e.target.result;
-        if (!db.objectStoreNames.contains(AUDIO_STORE)) {
-          db.createObjectStore(AUDIO_STORE);
-        }
+        if (!db.objectStoreNames.contains(AUDIO_STORE)) db.createObjectStore(AUDIO_STORE);
       };
       req.onsuccess = e => resolve(e.target.result);
       req.onerror = e => reject(e.target.error);
@@ -725,7 +667,6 @@
     showToast('已清空全部语音缓存');
   }
 
-  // ===== 兼容 iPhone 桌面图标模式的强制刷新 =====
   function forceRefresh() {
     const icon = document.getElementById('refreshIcon');
     if (icon) icon.classList.add('spinning');
@@ -735,7 +676,7 @@
     }, 250);
   }
 
-  // ===== 韩文自动转罗马音（含常见音变规则） =====
+  // ===== 韩文自动转罗马音 =====
   const CHO_INIT = ['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
   const JUNG = ['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
   const JONG_CHAR = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
@@ -761,12 +702,8 @@
       if (cur.type !== 'hangul' || next.type !== 'hangul') continue;
       const cJ = cur.jong, nCho = next.cho;
       if (cJ === 'ㅎ' && nCho === 11) { cur.jong = ''; continue; }
-      if (cJ === 'ㅎ' && (nCho === 0 || nCho === 3 || nCho === 12)) {
-        cur.jong = ''; next.cho = nCho === 0 ? 15 : nCho === 3 ? 16 : 14; continue;
-      }
-      if ((cJ === 'ㄱ' || cJ === 'ㄷ' || cJ === 'ㅂ') && nCho === 18) {
-        cur.jong = ''; next.cho = cJ === 'ㄱ' ? 15 : cJ === 'ㄷ' ? 16 : 17; continue;
-      }
+      if (cJ === 'ㅎ' && (nCho === 0 || nCho === 3 || nCho === 12)) { cur.jong = ''; next.cho = nCho === 0 ? 15 : nCho === 3 ? 16 : 14; continue; }
+      if ((cJ === 'ㄱ' || cJ === 'ㄷ' || cJ === 'ㅂ') && nCho === 18) { cur.jong = ''; next.cho = cJ === 'ㄱ' ? 15 : cJ === 'ㄷ' ? 16 : 17; continue; }
       if ((cJ === 'ㄱ' || cJ === 'ㄲ' || cJ === 'ㅋ') && (nCho === 2 || nCho === 6)) { cur.jong = 'ㅇ'; continue; }
       if (['ㄷ','ㅅ','ㅆ','ㅈ','ㅊ','ㅌ'].includes(cJ) && (nCho === 2 || nCho === 6)) { cur.jong = 'ㄴ'; continue; }
       if ((cJ === 'ㅂ' || cJ === 'ㅍ') && (nCho === 2 || nCho === 6)) { cur.jong = 'ㅁ'; continue; }
@@ -788,26 +725,17 @@
     document.getElementById('editRom').value = val ? hangulToRom(val) : '';
   }
 
-  // ===== 本地防输错字提醒 =====
   function checkKoreanInput(korean, excludeId = null) {
     const warnings = [];
-    if (/[\u1100-\u11FF\u3130-\u318F]/.test(korean)) {
-      warnings.push('• 检测到未拼完整的韩文字母（如 ㄱ、ㅏ 等），可能是输入法没拼完');
-    }
-    if (/[A-Za-z\u4E00-\u9FFF]/.test(korean)) {
-      warnings.push('• 韩文单词里混入了英文或中文字符');
-    }
+    if (/[\u1100-\u11FF\u3130-\u318F]/.test(korean)) warnings.push('• 检测到未拼完整的韩文字母（如 ㄱ、ㅏ 等），可能是输入法没拼完');
+    if (/[A-Za-z\u4E00-\u9FFF]/.test(korean)) warnings.push('• 韩文单词里混入了英文或中文字符');
     const dup = words.find(w => w.korean === korean && w.id !== excludeId);
-    if (dup) {
-      warnings.push(`• 词库里已经存在「${dup.korean}」（意思：${dup.meaning}）`);
-    }
-    if (warnings.length > 0) {
-      return confirm(`⚠️ 发现以下可能的手误：\n\n${warnings.join('\n')}\n\n确定仍要保存吗？点「取消」可以回去修改。`);
-    }
+    if (dup) warnings.push(`• 词库里已经存在「${dup.korean}」（意思：${dup.meaning}）`);
+    if (warnings.length > 0) return confirm(`⚠️ 发现以下可能的手误：\n\n${warnings.join('\n')}\n\n确定仍要保存吗？点「取消」可以回去修改。`);
     return true;
   }
 
-  // ===== 熟练度与间隔计算（按巴黎时间自然日） =====
+  // ===== 熟练度与间隔计算（巴黎时间自然日） =====
   function calcNextInterval(w, q) {
     const reps = w.reps || 0, iv = w.interval || 0, ease = w.ease || 2.5;
     if (q === 0) return { reps: 0, interval: 0, nextReview: Date.now() + 60000, label: '1分钟' };
@@ -835,15 +763,12 @@
     return { label: '新词', cls: 'm-new' };
   }
 
-  // ===== 复习页分类多选逻辑 =====
+  // ===== 复习页分类多选 =====
   let selectedReviewPos = JSON.parse(localStorage.getItem(REVIEW_POS_KEY) || 'null') || [...POS_LIST];
   function isAllPosSelected() { return selectedReviewPos.length === POS_LIST.length; }
   function saveReviewPos() { localStorage.setItem(REVIEW_POS_KEY, JSON.stringify(selectedReviewPos)); }
 
-  function selectAllReviewPos() {
-    selectedReviewPos = [...POS_LIST];
-    saveReviewPos(); renderReviewPosChips(); loadNextCard();
-  }
+  function selectAllReviewPos() { selectedReviewPos = [...POS_LIST]; saveReviewPos(); renderReviewPosChips(); loadNextCard(); }
 
   function toggleReviewPos(pos) {
     if (pos === 'ALL') { selectAllReviewPos(); return; }
@@ -864,22 +789,14 @@
     container.innerHTML = html;
   }
 
-  // ===== 科学抽背页逻辑 =====
+  // ===== 科学抽背页 =====
   let selectedQuizPos = JSON.parse(localStorage.getItem(QUIZ_POS_KEY) || 'null') || [...POS_LIST];
-  let quizDeck = [];
-  let quizIndex = 0;
-  let quizKnowCount = 0;
-  let quizMissedWords = [];
-  let currentQuizWord = null;
-  let isQuizFlipped = false;
+  let quizDeck = [], quizIndex = 0, quizKnowCount = 0, quizMissedWords = [];
+  let currentQuizWord = null, isQuizFlipped = false;
 
   function isAllQuizPosSelected() { return selectedQuizPos.length === POS_LIST.length; }
   function saveQuizPos() { localStorage.setItem(QUIZ_POS_KEY, JSON.stringify(selectedQuizPos)); }
-
-  function selectAllQuizPos() {
-    selectedQuizPos = [...POS_LIST];
-    saveQuizPos(); renderQuizPosChips(); startQuizRound();
-  }
+  function selectAllQuizPos() { selectedQuizPos = [...POS_LIST]; saveQuizPos(); renderQuizPosChips(); startQuizRound(); }
 
   function toggleQuizPos(pos) {
     if (pos === 'ALL') { selectAllQuizPos(); return; }
@@ -911,13 +828,11 @@
 
   function startQuizRound(customPool = null) {
     let pool;
-    if (customPool) {
-      pool = shuffleArray(customPool);
-    } else {
+    if (customPool) pool = shuffleArray(customPool);
+    else {
       const filtered = words.filter(w => selectedQuizPos.includes(w.pos || '其他'));
       const mode = document.getElementById('quizMode').value;
       const size = parseInt(document.getElementById('quizSize').value, 10) || 0;
-
       if (mode === 'weak_first') {
         const shuffled = shuffleArray(filtered);
         shuffled.sort((a, b) => getMasteryScore(a) - getMasteryScore(b));
@@ -927,46 +842,28 @@
         pool = size > 0 ? shuffled.slice(0, size) : shuffled;
       }
     }
-
-    quizDeck = pool;
-    quizIndex = 0;
-    quizKnowCount = 0;
-    quizMissedWords = [];
+    quizDeck = pool; quizIndex = 0; quizKnowCount = 0; quizMissedWords = [];
     document.getElementById('quizSummary').style.display = 'none';
     renderQuizCard();
   }
 
-  function retryMissedQuiz() {
-    if (!quizMissedWords.length) { startQuizRound(); return; }
-    startQuizRound(quizMissedWords);
-  }
+  function retryMissedQuiz() { if (!quizMissedWords.length) startQuizRound(); else startQuizRound(quizMissedWords); }
 
   function answerQuiz(known) {
     if (!currentQuizWord) return;
-    if (known) {
-      quizKnowCount++;
-      showToast('✅ 会了');
-    } else {
-      quizMissedWords.push(currentQuizWord);
-      showToast('❌ 不会，已记入本组错词');
-    }
+    if (known) { quizKnowCount++; showToast('✅ 会了'); }
+    else { quizMissedWords.push(currentQuizWord); showToast('❌ 不会，已记入本组错词'); }
     quizIndex++;
-    if (quizIndex >= quizDeck.length) {
-      showQuizSummary();
-    } else {
-      renderQuizCard();
-    }
+    if (quizIndex >= quizDeck.length) showQuizSummary();
+    else renderQuizCard();
   }
 
   function showQuizSummary() {
     document.getElementById('quizContainer').style.display = 'none';
     document.getElementById('emptyQuiz').style.display = 'none';
     document.getElementById('quizSummary').style.display = 'block';
-
-    const total = quizDeck.length;
-    const missCount = quizMissedWords.length;
+    const total = quizDeck.length, missCount = quizMissedWords.length;
     const pct = total > 0 ? Math.round((quizKnowCount / total) * 100) : 0;
-
     document.getElementById('quizProgress').textContent = `本组完成：${total} / ${total}`;
     document.getElementById('quizScoreBar').textContent = `会 ${quizKnowCount} · 不会 ${missCount}`;
     document.getElementById('quizAccuracy').textContent = `${pct}%`;
@@ -981,8 +878,8 @@
       missListEl.innerHTML = quizMissedWords.map(w => `
         <div class="miss-item">
           <div style="min-width:0; flex:1;">
-            <div style="font-weight:700; font-size:15px;">${w.korean}</div>
-            <div style="font-size:12px; color:var(--muted);">${w.rom ? w.rom + ' · ' : ''}${w.meaning}</div>
+            <div style="font-weight:700; font-size:15px;">${escapeHtml(w.korean)}</div>
+            <div style="font-size:12px; color:var(--muted);">${w.rom ? escapeHtml(w.rom) + ' · ' : ''}${escapeHtml(renderMeaningInlineText(w))}</div>
           </div>
           <button class="secondary-btn" onclick="speak('${w.korean.replace(/'/g, "\\'")}')">🔊</button>
         </div>
@@ -1022,7 +919,7 @@
     document.getElementById('qFrontWord').textContent = currentQuizWord.korean;
     document.getElementById('qBackWord').textContent = currentQuizWord.korean;
     document.getElementById('qBackRom').textContent = currentQuizWord.rom || '';
-    document.getElementById('qBackMeaning').textContent = currentQuizWord.meaning;
+    document.getElementById('qBackMeaning').innerHTML = renderMeaningHTML(currentQuizWord);
 
     const exEl = document.getElementById('qBackExample');
     const exText = (currentQuizWord.example || '').trim();
@@ -1042,8 +939,7 @@
 
   // ===== 核心逻辑与存储 =====
   let words = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || DEFAULT_WORDS;
-  let currentWord = null;
-  let isFlipped = false;
+  let currentWord = null, isFlipped = false;
 
   function saveLocal() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
@@ -1068,10 +964,7 @@
     document.getElementById(`tab-${tab}`).classList.add('active');
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     if (tab === 'review') { renderReviewPosChips(); loadNextCard(); }
-    if (tab === 'quiz') {
-      renderQuizPosChips();
-      if (quizDeck.length === 0) startQuizRound();
-    }
+    if (tab === 'quiz') { renderQuizPosChips(); if (quizDeck.length === 0) startQuizRound(); }
     if (tab === 'list') { renderList(); updateCacheStatus(); }
   }
 
@@ -1094,16 +987,14 @@
     card.style.transform = '';
     document.getElementById('rateButtons').style.visibility = 'hidden';
 
-    for (let q = 0; q < 4; q++) {
-      document.getElementById(`iv${q}`).textContent = calcNextInterval(currentWord, q).label;
-    }
+    for (let q = 0; q < 4; q++) document.getElementById(`iv${q}`).textContent = calcNextInterval(currentWord, q).label;
 
     document.getElementById('frontPos').textContent = currentWord.pos || '单词';
     document.getElementById('backPos').textContent = currentWord.pos || '单词';
     document.getElementById('frontWord').textContent = currentWord.korean;
     document.getElementById('backWord').textContent = currentWord.korean;
     document.getElementById('backRom').textContent = currentWord.rom || '';
-    document.getElementById('backMeaning').textContent = currentWord.meaning;
+    document.getElementById('backMeaning').innerHTML = renderMeaningHTML(currentWord);
 
     const exampleEl = document.getElementById('backExample');
     const exampleText = (currentWord.example || '').trim();
@@ -1122,16 +1013,14 @@
     document.getElementById('rateButtons').style.visibility = isFlipped ? 'visible' : 'hidden';
   }
 
-  // ===== Gemini TTS 多模型自动轮换 + 永久缓存 + 系统语音回退 =====
+  // ===== Gemini TTS 多模型自动轮换 + 永久缓存 =====
   const audioCache = new Map();
   let currentAudio = null;
 
   function saveGeminiKey() {
     const key = document.getElementById('geminiKey').value.trim();
     localStorage.setItem(GEMINI_KEY_STORAGE, key);
-    document.getElementById('geminiStatus').textContent = key
-      ? '✅ 已保存 Gemini Key，4 个 TTS 模型将自动轮换并缓存'
-      : '当前发音：系统自带语音';
+    document.getElementById('geminiStatus').textContent = key ? '✅ 已保存 Gemini Key，4 个 TTS 模型将自动轮换并缓存' : '当前发音：系统自带语音';
     showToast(key ? '已保存 Gemini Key' : '已切换为系统语音');
   }
 
@@ -1157,10 +1046,7 @@
   }
 
   function speakFallback(text) {
-    if (!('speechSynthesis' in window)) {
-      setSoundState('idle');
-      return alert('当前浏览器不支持语音朗读');
-    }
+    if (!('speechSynthesis' in window)) { setSoundState('idle'); return alert('当前浏览器不支持语音朗读'); }
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ko-KR';
@@ -1182,18 +1068,11 @@
 
     try {
       let dataUrl = audioCache.get(text) || await idbGetAudio(text);
-      if (dataUrl) {
-        audioCache.set(text, dataUrl);
-      } else {
+      if (dataUrl) audioCache.set(text, dataUrl);
+      else {
         setSoundState('loading');
-        const TTS_MODELS = [
-          'gemini-3.8-flash-tts',
-          'gemini-3.8-flash-lite-tts',
-          'gemini-3.1-flash-tts',
-          'gemini-2.5-flash-tts'
-        ];
-        let inlineData = null;
-        let lastErr = null;
+        const TTS_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts', 'gemini-2.5-flash-tts'];
+        let inlineData = null, lastErr = null;
         for (const model of TTS_MODELS) {
           try {
             const res = await fetch(
@@ -1203,35 +1082,21 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                   contents: [{ parts: [{ text }] }],
-                  generationConfig: {
-                    responseModalities: ['AUDIO'],
-                    speechConfig: {
-                      languageCode: 'ko-KR',
-                      voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
-                    }
-                  }
+                  generationConfig: { responseModalities: ['AUDIO'], speechConfig: { languageCode: 'ko-KR', voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } } }
                 })
               }
             );
             if (!res.ok) throw new Error(`${model} HTTP ${res.status}`);
             const data = await res.json();
             const candidate = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-            if (candidate && candidate.data) {
-              inlineData = candidate;
-              break;
-            }
-          } catch (e) {
-            lastErr = e;
-            console.warn('尝试模型失败，切换下一个:', e.message);
-          }
+            if (candidate && candidate.data) { inlineData = candidate; break; }
+          } catch (e) { lastErr = e; console.warn('尝试模型失败，切换下一个:', e.message); }
         }
         if (!inlineData) throw lastErr || new Error('所有 TTS 模型均无音频返回');
-        const mime = inlineData.mimeType || 'audio/wav';
-        dataUrl = `data:${mime};base64,${inlineData.data}`;
+        dataUrl = `data:${inlineData.mimeType || 'audio/wav'};base64,${inlineData.data}`;
         audioCache.set(text, dataUrl);
         await idbSetAudio(text, dataUrl);
       }
-
       setSoundState('playing');
       const audio = new Audio(dataUrl);
       currentAudio = audio;
@@ -1243,10 +1108,8 @@
     }
   }
 
-  // ===== 通用卡片手势绑定 =====
   function bindCardGestures(sceneId, cardId, getWord, getFlipped, setFlipped) {
-    const scene = document.getElementById(sceneId);
-    const card = document.getElementById(cardId);
+    const scene = document.getElementById(sceneId), card = document.getElementById(cardId);
     if (!scene || !card) return;
     let startY = 0, deltaY = 0, dragging = false, clickTimer = null, lastTouchTime = 0;
 
@@ -1254,14 +1117,11 @@
       if (!getWord() || e.touches.length !== 1) return;
       startY = e.touches[0].clientY; deltaY = 0; dragging = true; card.classList.add('dragging');
     }, { passive: true });
-
     scene.addEventListener('touchmove', e => {
       if (!dragging) return;
       deltaY = e.touches[0].clientY - startY;
-      const clamped = Math.max(-90, Math.min(90, deltaY));
-      card.style.transform = `translateY(${clamped * 0.45}px) rotateY(${getFlipped() ? 180 : 0}deg)`;
+      card.style.transform = `translateY(${Math.max(-90, Math.min(90, deltaY)) * 0.45}px) rotateY(${getFlipped() ? 180 : 0}deg)`;
     }, { passive: true });
-
     scene.addEventListener('touchend', () => {
       if (!dragging) return;
       dragging = false; lastTouchTime = Date.now(); card.classList.remove('dragging'); card.style.transform = '';
@@ -1270,7 +1130,6 @@
       else if (Math.abs(deltaY) < 12) speak(getWord().korean);
       deltaY = 0;
     });
-
     scene.addEventListener('click', () => {
       if (Date.now() - lastTouchTime < 500 || !getWord()) return;
       if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; setFlipped(); }
@@ -1297,16 +1156,18 @@
     const korean = document.getElementById('inKorean').value.trim();
     const rom = document.getElementById('inRom').value.trim();
     const meaning = document.getElementById('inMeaning').value.trim();
+    const reading = document.getElementById('inReading').value.trim();
     const pos = document.getElementById('inPos').value;
     const example = document.getElementById('inExample').value.trim();
     if (!korean || !meaning) return alert('请至少填写「韩文单词」和「意思」');
     if (!checkKoreanInput(korean)) return;
 
-    words.unshift({ id: Date.now().toString(), korean, rom, meaning, pos, example, reps: 0, interval: 0, ease: 2.5, nextReview: 0 });
+    words.unshift({ id: Date.now().toString(), korean, rom, meaning, reading, pos, example, reps: 0, interval: 0, ease: 2.5, nextReview: 0 });
     saveLocal();
     document.getElementById('inKorean').value = '';
     document.getElementById('inRom').value = '';
     document.getElementById('inMeaning').value = '';
+    document.getElementById('inReading').value = '';
     document.getElementById('inExample').value = '';
     showToast(`已录入「${korean}」`);
   }
@@ -1318,6 +1179,7 @@
     document.getElementById('editKorean').value = w.korean || '';
     document.getElementById('editRom').value = w.rom || '';
     document.getElementById('editMeaning').value = w.meaning || '';
+    document.getElementById('editReading').value = w.reading || '';
     document.getElementById('editPos').value = w.pos || '名词';
     document.getElementById('editExample').value = w.example || '';
     document.getElementById('editModal').classList.add('show');
@@ -1330,6 +1192,7 @@
     const korean = document.getElementById('editKorean').value.trim();
     const rom = document.getElementById('editRom').value.trim();
     const meaning = document.getElementById('editMeaning').value.trim();
+    const reading = document.getElementById('editReading').value.trim();
     const pos = document.getElementById('editPos').value;
     const example = document.getElementById('editExample').value.trim();
     if (!korean || !meaning) return alert('请至少填写「韩文单词」和「意思」');
@@ -1338,10 +1201,8 @@
     const idx = words.findIndex(item => item.id === id);
     if (idx !== -1) {
       const oldKorean = words[idx].korean;
-      if (oldKorean && oldKorean !== korean) {
-        idbDeleteAudio(oldKorean);
-      }
-      words[idx] = { ...words[idx], korean, rom, meaning, pos, example };
+      if (oldKorean && oldKorean !== korean) idbDeleteAudio(oldKorean);
+      words[idx] = { ...words[idx], korean, rom, meaning, reading, pos, example };
       saveLocal(); renderList(); closeEditModal();
       showToast('已保存修改');
     }
@@ -1355,8 +1216,7 @@
     words = words.filter(w => w.id !== id);
     quizDeck = quizDeck.filter(w => w.id !== id);
     quizMissedWords = quizMissedWords.filter(w => w.id !== id);
-    saveLocal();
-    renderList();
+    saveLocal(); renderList();
     showToast(`已删除「${target.korean}」`);
   }
 
@@ -1367,7 +1227,10 @@
     const listEl = document.getElementById('wordList');
 
     let filtered = words.filter(w => {
-      const matchKw = w.korean.toLowerCase().includes(kw) || w.meaning.toLowerCase().includes(kw) || (w.rom || '').toLowerCase().includes(kw);
+      const matchKw = (w.korean || '').toLowerCase().includes(kw) ||
+        (w.meaning || '').toLowerCase().includes(kw) ||
+        (w.reading || '').toLowerCase().includes(kw) ||
+        (w.rom || '').toLowerCase().includes(kw);
       const matchPos = posFilter === 'ALL' || (w.pos || '其他') === posFilter;
       return matchKw && matchPos;
     });
@@ -1385,11 +1248,11 @@
       <div class="word-item">
         <div style="min-width:0; flex:1;">
           <div class="word-item-kr">
-            <span>${w.korean}</span>
-            <span style="font-size:12px; color:var(--muted); font-weight:400;">[${w.pos || '其他'}]</span>
+            <span>${escapeHtml(w.korean)}</span>
+            <span style="font-size:12px; color:var(--muted); font-weight:400;">[${escapeHtml(w.pos || '其他')}]</span>
             <span class="mastery-tag ${badge.cls}">${badge.label}</span>
           </div>
-          <div class="word-item-sub">${w.rom ? w.rom + ' · ' : ''}${w.meaning}</div>
+          <div class="word-item-sub">${w.rom ? escapeHtml(w.rom) + ' · ' : ''}${escapeHtml(renderMeaningInlineText(w))}</div>
         </div>
         <div style="display:flex; gap:6px; flex-shrink:0;">
           <button class="secondary-btn" onclick="speak('${w.korean.replace(/'/g, "\\'")}')">🔊</button>
@@ -1428,6 +1291,7 @@
               korean: String(item.korean).trim(),
               rom: item.rom || hangulToRom(String(item.korean).trim()),
               meaning: String(item.meaning).trim(),
+              reading: String(item.reading || '').trim(),
               pos: POS_LIST.includes(item.pos) ? item.pos : '其他',
               example: item.example || '',
               reps: item.reps || 0,
@@ -1492,14 +1356,11 @@
   };
 
   document.getElementById('cloudUrl').value = localStorage.getItem(CLOUD_URL_KEY) || '';
-  if (localStorage.getItem(CLOUD_URL_KEY)) {
-    document.getElementById('syncStatus').textContent = '已配置云端地址，点「从云端拉取」即可同步';
-  }
+  if (localStorage.getItem(CLOUD_URL_KEY)) document.getElementById('syncStatus').textContent = '已配置云端地址，点「从云端拉取」即可同步';
   const savedGeminiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
   document.getElementById('geminiKey').value = savedGeminiKey;
-  if (savedGeminiKey) {
-    document.getElementById('geminiStatus').textContent = '✅ 已保存 Gemini Key，4 个 TTS 模型将自动轮换并缓存';
-  }
+  if (savedGeminiKey) document.getElementById('geminiStatus').textContent = '✅ 已保存 Gemini Key，4 个 TTS 模型将自动轮换并缓存';
+
   updateCacheStatus();
   renderReviewPosChips();
   renderQuizPosChips();
