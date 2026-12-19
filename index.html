@@ -66,34 +66,43 @@
 
     /* 顶部轻提示 Toast */
     .toast {
-      position: fixed;
-      top: calc(64px + env(safe-area-inset-top, 0px));
-      left: 50%;
+      position: fixed; top: calc(64px + env(safe-area-inset-top, 0px)); left: 50%;
       transform: translateX(-50%) translateY(-10px);
-      background: rgba(15, 23, 42, 0.9);
-      color: #fff;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 200;
-      white-space: nowrap;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+      background: rgba(15, 23, 42, 0.9); color: #fff;
+      padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200; white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,0.18);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     main {
-      flex: 1; padding: 16px; max-width: 520px; width: 100%; margin: 0 auto;
+      flex: 1; padding: 14px 16px; max-width: 520px; width: 100%; margin: 0 auto;
       padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
     }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
+    /* 编号范围与每日限量控制条 */
+    .range-bar {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; font-size: 12px; color: var(--muted);
+    }
+    .range-bar input[type="number"] {
+      width: 56px; padding: 5px 6px; font-size: 13px; text-align: center;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    }
+    .range-bar select {
+      width: auto; padding: 5px 6px; font-size: 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    }
+    .range-bar .apply-btn {
+      padding: 5px 10px; border-radius: 8px; border: none;
+      background: var(--primary); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
     /* 分类多选标签 */
-    .pos-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .pos-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .pos-chip {
       border: 1px solid var(--border); background: var(--card); color: var(--muted);
       padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 500; cursor: pointer;
@@ -102,17 +111,17 @@
     .pos-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
 
     /* 抽背设置条 */
-    .quiz-config { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .quiz-config select { width: auto; flex: 1; min-width: 110px; padding: 7px 10px; font-size: 13px; border-radius: 10px; background: var(--card); }
+    .quiz-config { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .quiz-config select { width: auto; flex: 1; min-width: 96px; padding: 7px 8px; font-size: 12px; border-radius: 10px; background: var(--card); }
     .quiz-config button {
-      padding: 7px 12px; font-size: 13px; font-weight: 600;
+      padding: 7px 12px; font-size: 12px; font-weight: 600;
       border-radius: 10px; border: none; background: var(--primary); color: #fff; cursor: pointer;
     }
 
     /* 3D 手势卡片 */
-    .stats-bar { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    .stats-bar { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
     .card-scene {
-      perspective: 1000px; width: 100%; height: 340px; margin: 8px 0 18px;
+      perspective: 1000px; width: 100%; height: 340px; margin: 6px 0 16px;
       touch-action: none; user-select: none; -webkit-user-select: none;
     }
     @keyframes cardEnter {
@@ -135,9 +144,14 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center;
     }
     .card-back { transform: rotateY(180deg); }
+    .badge-row { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
     .badge {
       font-size: 12px; padding: 4px 10px; border-radius: 999px;
-      background: var(--primary-light); color: var(--primary); margin-bottom: 12px; font-weight: 600;
+      background: var(--primary-light); color: var(--primary); font-weight: 600;
+    }
+    .badge-num {
+      font-size: 11px; padding: 3px 8px; border-radius: 999px;
+      background: var(--bg); color: var(--muted); border: 1px solid var(--border); font-weight: 600;
     }
     .word-kr { font-size: 44px; font-weight: 700; margin: 6px 0; letter-spacing: 1px; }
     .word-rom { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
@@ -148,11 +162,7 @@
       font-size: 14px; color: var(--muted); background: var(--bg);
       padding: 10px 14px; border-radius: 12px; width: 100%; margin-top: 6px;
     }
-    .sound-pulse {
-      margin-top: 14px; font-size: 22px; opacity: 0.45;
-      transition: transform 0.2s, opacity 0.2s;
-      display: inline-block;
-    }
+    .sound-pulse { margin-top: 14px; font-size: 22px; opacity: 0.45; transition: transform 0.2s, opacity 0.2s; display: inline-block; }
     .sound-pulse.playing { opacity: 1; transform: scale(1.25); }
 
     /* 记忆曲线按钮 */
@@ -173,8 +183,7 @@
     .quiz-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .quiz-actions button {
       border: none; border-radius: 14px; padding: 14px 10px; color: #fff;
-      font-weight: 700; font-size: 16px; cursor: pointer;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      font-weight: 700; font-size: 16px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.08);
     }
     .btn-miss { background: var(--danger); }
     .btn-know { background: var(--ok); }
@@ -199,6 +208,10 @@
       padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px;
       background: var(--bg); color: var(--text); font-size: 13px; cursor: pointer;
     }
+    .danger-btn {
+      width: 100%; padding: 11px; border: 1px solid var(--danger); border-radius: 12px;
+      background: transparent; color: var(--danger); font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px;
+    }
     .filter-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; margin-bottom: 10px; }
     .filter-row select { padding: 7px 10px; font-size: 13px; }
     .word-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 8px; }
@@ -215,10 +228,10 @@
     [data-theme="dark"] .m-familiar { background: #1e3a8a; color: #bfdbfe; }
     [data-theme="dark"] .m-mastered { background: #064e3b; color: #a7f3d0; }
 
-    /* 编辑弹窗 */
-    .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    /* 弹窗 */
+    .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.48); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 120; }
     .modal-mask.show { display: flex; }
-    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; box-shadow: 0 12px 32px rgba(0,0,0,0.22); }
     .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
     .modal-actions button { flex: 1; margin-top: 0; }
 
@@ -258,7 +271,23 @@
 <main>
   <!-- 1. 复习页 -->
   <section id="tab-review" class="tab-pane active">
+    <div class="range-bar">
+      <span>范围</span>
+      <input type="number" id="rangeStart" min="1" value="41" />
+      <span>~</span>
+      <input type="number" id="rangeEnd" min="1" value="80" />
+      <select id="dailyNewLimit" onchange="saveStudySettings()">
+        <option value="0">新词不限</option>
+        <option value="10">新词≤10</option>
+        <option value="20">新词≤20</option>
+        <option value="30">新词≤30</option>
+        <option value="40">新词≤40</option>
+      </select>
+      <button class="apply-btn" onclick="applyRange()">应用</button>
+    </div>
+
     <div class="pos-chips" id="reviewPosChips"></div>
+
     <div class="stats-bar">
       <span id="dueCount">待复习：0</span>
       <span id="totalCount">总词库：0</span>
@@ -268,16 +297,22 @@
       <div class="card-scene" id="cardScene">
         <div class="card-inner" id="flashcard">
           <div class="card-face card-front">
-            <span class="badge" id="frontPos">词性</span>
-            <div class="word-kr" id="frontWord">안녕하세요</div>
+            <div class="badge-row">
+              <span class="badge-num" id="frontNum">#41</span>
+              <span class="badge" id="frontPos">词性</span>
+            </div>
+            <div class="word-kr" id="frontWord">감사하다</div>
             <span class="sound-pulse" id="soundIconFront">🔊</span>
           </div>
           <div class="card-face card-back">
-            <span class="badge" id="backPos">词性</span>
-            <div class="word-kr" id="backWord" style="font-size:28px; margin:2px 0;">안녕하세요</div>
+            <div class="badge-row">
+              <span class="badge-num" id="backNum">#41</span>
+              <span class="badge" id="backPos">词性</span>
+            </div>
+            <div class="word-kr" id="backWord" style="font-size:28px; margin:2px 0;">감사하다</div>
             <span class="sound-pulse" id="soundIconBack" style="margin: 2px 0 6px; font-size:18px;">🔊</span>
-            <div class="word-rom" id="backRom">annyeonghaseyo</div>
-            <div class="word-meaning" id="backMeaning">你好</div>
+            <div class="word-rom" id="backRom">gamsahada</div>
+            <div class="word-meaning" id="backMeaning">感謝する</div>
             <div class="example-box" id="backExample" style="display:none;"></div>
           </div>
         </div>
@@ -293,11 +328,11 @@
 
     <div id="emptyReview" class="panel" style="display:none; text-align:center; padding:40px 20px;">
       <div style="font-size:40px; margin-bottom:10px;">🎉</div>
-      <div style="font-size:17px; font-weight:600;" id="emptyReviewTitle">今日任务已完成！</div>
-      <p style="font-size:13px; color:var(--muted);" id="emptyReviewDesc">去「抽背」按组测验巩固，或点上方标签切换其他词性。</p>
+      <div style="font-size:17px; font-weight:600;" id="emptyReviewTitle">本范围今日任务已完成！</div>
+      <p style="font-size:13px; color:var(--muted);" id="emptyReviewDesc">去「抽背」巩固一下，或者调整上方的编号范围继续学。</p>
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-        <button class="secondary-btn" onclick="selectAllReviewPos()">复习全部词性</button>
         <button class="secondary-btn" onclick="switchTab('quiz')">🎲 去抽背</button>
+        <button class="secondary-btn" onclick="expandRangeToAll()">复习全部词库</button>
       </div>
     </div>
   </section>
@@ -307,18 +342,22 @@
     <div class="pos-chips" id="quizPosChips"></div>
 
     <div class="quiz-config">
+      <select id="quizScope" onchange="startQuizRound()">
+        <option value="range" selected>当前范围</option>
+        <option value="all">全部词库</option>
+      </select>
       <select id="quizSize" onchange="startQuizRound()">
         <option value="5">抽 5 个</option>
         <option value="10" selected>抽 10 个</option>
         <option value="20">抽 20 个</option>
-        <option value="30">抽 30 个</option>
+        <option value="40">抽 40 个</option>
         <option value="0">全部抽背</option>
       </select>
       <select id="quizMode" onchange="startQuizRound()">
         <option value="weak_first">优先不熟</option>
         <option value="random">全部随机</option>
       </select>
-      <button onclick="startQuizRound()">重新抽</button>
+      <button onclick="startQuizRound()">重抽</button>
     </div>
 
     <div class="stats-bar">
@@ -330,16 +369,22 @@
       <div class="card-scene" id="quizScene">
         <div class="card-inner" id="quizCard">
           <div class="card-face card-front">
-            <span class="badge" id="qFrontPos">词性</span>
-            <div class="word-kr" id="qFrontWord">안녕하세요</div>
+            <div class="badge-row">
+              <span class="badge-num" id="qFrontNum">#1</span>
+              <span class="badge" id="qFrontPos">词性</span>
+            </div>
+            <div class="word-kr" id="qFrontWord">감사하다</div>
             <span class="sound-pulse" id="qSoundIconFront">🔊</span>
           </div>
           <div class="card-face card-back">
-            <span class="badge" id="qBackPos">词性</span>
-            <div class="word-kr" id="qBackWord" style="font-size:28px; margin:2px 0;">안녕하세요</div>
+            <div class="badge-row">
+              <span class="badge-num" id="qBackNum">#1</span>
+              <span class="badge" id="qBackPos">词性</span>
+            </div>
+            <div class="word-kr" id="qBackWord" style="font-size:28px; margin:2px 0;">감사하다</div>
             <span class="sound-pulse" id="qSoundIconBack" style="margin: 2px 0 6px; font-size:18px;">🔊</span>
-            <div class="word-rom" id="qBackRom">annyeonghaseyo</div>
-            <div class="word-meaning" id="qBackMeaning">你好</div>
+            <div class="word-rom" id="qBackRom">gamsahada</div>
+            <div class="word-meaning" id="qBackMeaning">感謝する</div>
             <div class="example-box" id="qBackExample" style="display:none;"></div>
           </div>
         </div>
@@ -364,12 +409,9 @@
 
     <div id="emptyQuiz" class="panel" style="display:none; text-align:center; padding:40px 20px;">
       <div style="font-size:40px; margin-bottom:10px;">📭</div>
-      <div style="font-size:17px; font-weight:600;">所选词性下暂无单词</div>
-      <p style="font-size:13px; color:var(--muted);">点上方标签切换其他词性，或去「录入」添加新单词。</p>
-      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-        <button class="secondary-btn" onclick="selectAllQuizPos()">抽背全部词性</button>
-        <button class="secondary-btn" onclick="switchTab('add')">+ 录入新单词</button>
-      </div>
+      <div style="font-size:17px; font-weight:600;">所选范围内暂无单词</div>
+      <p style="font-size:13px; color:var(--muted);">切换上方的词性或选择「全部词库」试试。</p>
+      <button class="secondary-btn" onclick="selectAllQuizPos()">重置抽背筛选</button>
     </div>
   </section>
 
@@ -405,7 +447,7 @@
     <div class="panel">
       <h3 style="margin-top:0;">云端备份与同步</h3>
       <p style="font-size:13px; color:var(--muted); margin:4px 0 12px;">
-        平时数据自动存在当前浏览器；如需跨设备同步或导入新词表，可随时导出/导入 JSON（支持「合并追加」避免覆盖旧词）。
+        平时数据自动存在当前浏览器；导入 JSON 词表时可安全选择「合并追加」或「完全覆盖」。
       </p>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="secondary-btn" onclick="exportJSON()">📤 导出 JSON 备份</button>
@@ -429,7 +471,7 @@
 
       <h3 style="margin:0 0 6px;">Gemini 语音设置（仅存本地）</h3>
       <p style="font-size:12px; color:var(--muted); margin:0 0 8px;">
-        已开启 4 个 TTS 模型自动轮换（3.8 Flash → 3.8 Flash Lite → 3.1 Flash → 2.5 Flash），全部用完会自动回退到手机自带语音。生成的音频会永久缓存在本机，删词时会一并删掉。
+        已开启 4 个 TTS 模型自动轮换（3.8 Flash → 3.8 Flash Lite → 3.1 Flash → 2.5 Flash），生成的音频永久缓存在本机，删词时联动删除。
       </p>
       <div style="display:flex; gap:6px;">
         <input type="password" id="geminiKey" placeholder="AIza..." />
@@ -444,8 +486,8 @@
 
     <div class="panel">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
-        <h3 style="margin:0; white-space:nowrap;">我的词库</h3>
-        <input type="text" id="searchInput" placeholder="搜索单词或意思..." style="width:60%; padding:6px 10px; font-size:13px;" oninput="renderList()" />
+        <h3 style="margin:0; white-space:nowrap;" id="wordListTitle">我的词库</h3>
+        <input type="text" id="searchInput" placeholder="搜索单词、意思或#编号..." style="width:56%; padding:6px 10px; font-size:13px;" oninput="renderList()" />
       </div>
       <div class="filter-row">
         <select id="filterPos" onchange="renderList()">
@@ -458,15 +500,26 @@
           <option value="其他">其他</option>
         </select>
         <select id="sortOrder" onchange="renderList()">
+          <option value="num_asc">按编号顺序 (1→1671)</option>
           <option value="mastery_desc">最熟练 → 最生疏</option>
           <option value="mastery_asc">最生疏 → 最熟练</option>
-          <option value="newest">最新添加在前</option>
         </select>
       </div>
       <div id="wordList"></div>
     </div>
   </section>
 </main>
+
+<!-- 安全防误触：导入 JSON 选择弹窗 -->
+<div class="modal-mask" id="importModal" onclick="if(event.target===this) closeImportModal()">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">导入 JSON 词表</h3>
+    <p id="importModalDesc" style="font-size:14px; color:var(--muted); line-height:1.6; margin:8px 0 14px;"></p>
+    <button class="primary-btn" style="margin-top:0;" onclick="confirmImport('merge')">✅ 合并追加（推荐，保留现有词）</button>
+    <button class="danger-btn" onclick="confirmImport('overwrite')">⚠️ 完全覆盖（清空旧词库）</button>
+    <button class="secondary-btn" style="width:100%; margin-top:8px;" onclick="closeImportModal()">取消导入</button>
+  </div>
+</div>
 
 <!-- 编辑单词弹窗 -->
 <div class="modal-mask" id="editModal" onclick="if(event.target===this) closeEditModal()">
@@ -512,14 +565,21 @@
   const GEMINI_KEY_STORAGE = 'hangul_gemini_api_key';
   const REVIEW_POS_KEY = 'hangul_review_pos_v1';
   const QUIZ_POS_KEY = 'hangul_quiz_pos_v1';
+  const STUDY_SETTINGS_KEY = 'hangul_study_settings_v1';
   const TIME_ZONE = 'Europe/Paris';
   const POS_LIST = ['名词', '动词', '形容词', '副词', '短语/问候', '其他'];
+
+  function getWordNum(w, fallbackIdx = 0) {
+    if (w && typeof w.id === 'string' && /^topik_(\d+)$/.test(w.id)) {
+      return parseInt(RegExp.$1, 10);
+    }
+    return fallbackIdx + 1;
+  }
 
   function escapeHtml(str) {
     return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
   }
 
-  // 把「意思」和「日语读音」优雅地合在一起显示（Ruby 上方注音）
   function renderMeaningHTML(w) {
     const meaning = escapeHtml(w.meaning || '');
     const reading = (w.reading || '').trim();
@@ -533,13 +593,8 @@
     return r ? `${m}（${r}）` : m;
   }
 
-  function getParisTimeStr() {
-    return new Date().toLocaleTimeString('zh-CN', { timeZone: TIME_ZONE, hour12: false });
-  }
-
-  function getParisDateStr(dateObj = new Date()) {
-    return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(dateObj);
-  }
+  function getParisTimeStr() { return new Date().toLocaleTimeString('zh-CN', { timeZone: TIME_ZONE, hour12: false }); }
+  function getParisDateStr(dateObj = new Date()) { return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(dateObj); }
 
   function getNextParisDayStart(daysToAdd) {
     const todayStr = getParisDateStr(new Date());
@@ -554,8 +609,7 @@
   function showToast(msg) {
     const el = document.getElementById('toast');
     if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
+    el.textContent = msg; el.classList.add('show');
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('show'), 1400);
   }
@@ -563,9 +617,40 @@
   function triggerCardEnter(sceneId) {
     const el = document.getElementById(sceneId);
     if (!el) return;
-    el.classList.remove('enter');
-    void el.offsetWidth;
-    el.classList.add('enter');
+    el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter');
+  }
+
+  // ===== 学习范围与每日新词上限设置（默认 41~80） =====
+  const defaultSettings = { start: 41, end: 80, dailyNewLimit: 0, newDate: getParisDateStr(), newDoneToday: 0 };
+  let studySettings = Object.assign({}, defaultSettings, JSON.parse(localStorage.getItem(STUDY_SETTINGS_KEY) || 'null') || {});
+
+  function resetDailyNewIfNeeded() {
+    const today = getParisDateStr();
+    if (studySettings.newDate !== today) {
+      studySettings.newDate = today;
+      studySettings.newDoneToday = 0;
+      localStorage.setItem(STUDY_SETTINGS_KEY, JSON.stringify(studySettings));
+    }
+  }
+
+  function saveStudySettings() {
+    studySettings.start = Math.max(1, parseInt(document.getElementById('rangeStart').value, 10) || 1);
+    studySettings.end = Math.max(studySettings.start, parseInt(document.getElementById('rangeEnd').value, 10) || 9999);
+    studySettings.dailyNewLimit = parseInt(document.getElementById('dailyNewLimit').value, 10) || 0;
+    localStorage.setItem(STUDY_SETTINGS_KEY, JSON.stringify(studySettings));
+    loadNextCard();
+  }
+
+  function applyRange() {
+    saveStudySettings();
+    showToast(`已切换学习范围：#${studySettings.start} ~ #${studySettings.end}`);
+  }
+
+  function expandRangeToAll() {
+    document.getElementById('rangeStart').value = 1;
+    document.getElementById('rangeEnd').value = Math.max(words.length, 1671);
+    saveStudySettings();
+    showToast('已切换为全部词库');
   }
 
   const DEFAULT_WORDS = [
@@ -575,131 +660,58 @@
   ];
 
   // ===== IndexedDB 永久音频缓存 =====
-  const AUDIO_DB_NAME = 'hangul_audio_cache_v1';
-  const AUDIO_STORE = 'audios';
+  const AUDIO_DB_NAME = 'hangul_audio_cache_v1', AUDIO_STORE = 'audios';
   let audioDbPromise = null;
-
   function openAudioDb() {
     if (audioDbPromise) return audioDbPromise;
     audioDbPromise = new Promise((resolve, reject) => {
       if (!window.indexedDB) return reject(new Error('不支持 IndexedDB'));
       const req = indexedDB.open(AUDIO_DB_NAME, 1);
-      req.onupgradeneeded = e => {
-        const db = e.target.result;
-        if (!db.objectStoreNames.contains(AUDIO_STORE)) db.createObjectStore(AUDIO_STORE);
-      };
+      req.onupgradeneeded = e => { if (!e.target.result.objectStoreNames.contains(AUDIO_STORE)) e.target.result.createObjectStore(AUDIO_STORE); };
       req.onsuccess = e => resolve(e.target.result);
       req.onerror = e => reject(e.target.error);
     });
     return audioDbPromise;
   }
-
   async function idbGetAudio(text) {
-    try {
-      const db = await openAudioDb();
-      return await new Promise(resolve => {
-        const tx = db.transaction(AUDIO_STORE, 'readonly');
-        const req = tx.objectStore(AUDIO_STORE).get(text);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => resolve(null);
-      });
-    } catch { return null; }
+    try { const db = await openAudioDb(); return await new Promise(r => { const q = db.transaction(AUDIO_STORE, 'readonly').objectStore(AUDIO_STORE).get(text); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch { return null; }
   }
-
   async function idbSetAudio(text, dataUrl) {
-    try {
-      const db = await openAudioDb();
-      await new Promise(resolve => {
-        const tx = db.transaction(AUDIO_STORE, 'readwrite');
-        tx.objectStore(AUDIO_STORE).put(dataUrl, text);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      });
-      updateCacheStatus();
-    } catch {}
+    try { const db = await openAudioDb(); await new Promise(r => { const tx = db.transaction(AUDIO_STORE, 'readwrite'); tx.objectStore(AUDIO_STORE).put(dataUrl, text); tx.oncomplete = tx.onerror = r; }); updateCacheStatus(); } catch {}
   }
-
   async function idbDeleteAudio(text) {
-    if (!text) return;
-    audioCache.delete(text);
-    try {
-      const db = await openAudioDb();
-      await new Promise(resolve => {
-        const tx = db.transaction(AUDIO_STORE, 'readwrite');
-        tx.objectStore(AUDIO_STORE).delete(text);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      });
-      updateCacheStatus();
-    } catch {}
+    if (!text) return; audioCache.delete(text);
+    try { const db = await openAudioDb(); await new Promise(r => { const tx = db.transaction(AUDIO_STORE, 'readwrite'); tx.objectStore(AUDIO_STORE).delete(text); tx.oncomplete = tx.onerror = r; }); updateCacheStatus(); } catch {}
   }
-
   async function updateCacheStatus() {
-    const el = document.getElementById('cacheStatus');
-    if (!el) return;
-    try {
-      const db = await openAudioDb();
-      const count = await new Promise(resolve => {
-        const tx = db.transaction(AUDIO_STORE, 'readonly');
-        const req = tx.objectStore(AUDIO_STORE).count();
-        req.onsuccess = () => resolve(req.result || 0);
-        req.onerror = () => resolve(0);
-      });
-      el.textContent = `本地已缓存：${count} 个音频`;
-    } catch {
-      el.textContent = `内存已缓存：${audioCache.size} 个音频`;
-    }
+    const el = document.getElementById('cacheStatus'); if (!el) return;
+    try { const db = await openAudioDb(); const c = await new Promise(r => { const q = db.transaction(AUDIO_STORE, 'readonly').objectStore(AUDIO_STORE).count(); q.onsuccess = () => r(q.result || 0); q.onerror = () => r(0); }); el.textContent = `本地已缓存：${c} 个音频`; }
+    catch { el.textContent = `内存已缓存：${audioCache.size} 个音频`; }
   }
-
   async function clearAllAudioCache() {
-    if (!confirm('确定清空所有本地语音缓存吗？（不会影响你的单词本和 API Key）')) return;
-    audioCache.clear();
-    try {
-      const db = await openAudioDb();
-      await new Promise(resolve => {
-        const tx = db.transaction(AUDIO_STORE, 'readwrite');
-        tx.objectStore(AUDIO_STORE).clear();
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      });
-    } catch {}
-    updateCacheStatus();
-    showToast('已清空全部语音缓存');
+    if (!confirm('确定清空所有本地语音缓存吗？')) return; audioCache.clear();
+    try { const db = await openAudioDb(); await new Promise(r => { const tx = db.transaction(AUDIO_STORE, 'readwrite'); tx.objectStore(AUDIO_STORE).clear(); tx.oncomplete = tx.onerror = r; }); } catch {}
+    updateCacheStatus(); showToast('已清空全部语音缓存');
   }
-
   function forceRefresh() {
-    const icon = document.getElementById('refreshIcon');
-    if (icon) icon.classList.add('spinning');
-    setTimeout(() => {
-      try { window.location.reload(true); }
-      catch (e) { window.location.href = window.location.pathname + '?t=' + Date.now(); }
-    }, 250);
+    const icon = document.getElementById('refreshIcon'); if (icon) icon.classList.add('spinning');
+    setTimeout(() => { try { window.location.reload(true); } catch { window.location.href = window.location.pathname + '?t=' + Date.now(); } }, 250);
   }
 
   // ===== 韩文自动转罗马音 =====
   const CHO_INIT = ['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
   const JUNG = ['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
   const JONG_CHAR = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
-  const JONG_ROM = {
-    '':'', 'ㄱ':'k', 'ㄲ':'k', 'ㄳ':'k', 'ㄴ':'n', 'ㄵ':'n', 'ㄶ':'n',
-    'ㄷ':'t', 'ㄹ':'l', 'ㄺ':'k', 'ㄻ':'m', 'ㄼ':'l', 'ㄽ':'l', 'ㄾ':'l', 'ㄿ':'p', 'ㅀ':'l',
-    'ㅁ':'m', 'ㅂ':'p', 'ㅄ':'p', 'ㅅ':'t', 'ㅆ':'t', 'ㅇ':'ng', 'ㅈ':'t', 'ㅊ':'t', 'ㅋ':'k', 'ㅌ':'t', 'ㅍ':'p', 'ㅎ':'t'
-  };
-
+  const JONG_ROM = {'':'','ㄱ':'k','ㄲ':'k','ㄳ':'k','ㄴ':'n','ㄵ':'n','ㄶ':'n','ㄷ':'t','ㄹ':'l','ㄺ':'k','ㄻ':'m','ㄼ':'l','ㄽ':'l','ㄾ':'l','ㄿ':'p','ㅀ':'l','ㅁ':'m','ㅂ':'p','ㅄ':'p','ㅅ':'t','ㅆ':'t','ㅇ':'ng','ㅈ':'t','ㅊ':'t','ㅋ':'k','ㅌ':'t','ㅍ':'p','ㅎ':'t'};
   function hangulToRom(str) {
     const items = [];
     for (const ch of str) {
       const code = ch.charCodeAt(0);
-      if (code >= 0xAC00 && code <= 0xD7A3) {
-        const s = code - 0xAC00;
-        items.push({ type: 'hangul', cho: Math.floor(s / 588), jung: Math.floor((s % 588) / 28), jong: JONG_CHAR[s % 28] });
-      } else {
-        items.push({ type: 'other', char: ch });
-      }
+      if (code >= 0xAC00 && code <= 0xD7A3) { const s = code - 0xAC00; items.push({ type:'hangul', cho:Math.floor(s/588), jung:Math.floor((s%588)/28), jong:JONG_CHAR[s%28] }); }
+      else items.push({ type:'other', char:ch });
     }
     for (let i = 0; i < items.length - 1; i++) {
-      const cur = items[i], next = items[i + 1];
-      if (cur.type !== 'hangul' || next.type !== 'hangul') continue;
+      const cur = items[i], next = items[i+1]; if (cur.type !== 'hangul' || next.type !== 'hangul') continue;
       const cJ = cur.jong, nCho = next.cho;
       if (cJ === 'ㅎ' && nCho === 11) { cur.jong = ''; continue; }
       if (cJ === 'ㅎ' && (nCho === 0 || nCho === 3 || nCho === 12)) { cur.jong = ''; next.cho = nCho === 0 ? 15 : nCho === 3 ? 16 : 14; continue; }
@@ -708,26 +720,18 @@
       if (['ㄷ','ㅅ','ㅆ','ㅈ','ㅊ','ㅌ'].includes(cJ) && (nCho === 2 || nCho === 6)) { cur.jong = 'ㄴ'; continue; }
       if ((cJ === 'ㅂ' || cJ === 'ㅍ') && (nCho === 2 || nCho === 6)) { cur.jong = 'ㅁ'; continue; }
       if (cJ && cJ !== 'ㅇ' && nCho === 11) {
-        const liaisonMap = { 'ㄱ':0,'ㄲ':1,'ㄴ':2,'ㄷ':3,'ㄹ':5,'ㅁ':6,'ㅂ':7,'ㅅ':9,'ㅆ':10,'ㅈ':12,'ㅊ':14,'ㅋ':15,'ㅌ':16,'ㅍ':17 };
-        if (liaisonMap[cJ] !== undefined) { cur.jong = ''; next.cho = liaisonMap[cJ]; }
+        const lm = {'ㄱ':0,'ㄲ':1,'ㄴ':2,'ㄷ':3,'ㄹ':5,'ㅁ':6,'ㅂ':7,'ㅅ':9,'ㅆ':10,'ㅈ':12,'ㅊ':14,'ㅋ':15,'ㅌ':16,'ㅍ':17};
+        if (lm[cJ] !== undefined) { cur.jong = ''; next.cho = lm[cJ]; }
       }
     }
     return items.map(it => it.type !== 'hangul' ? it.char : CHO_INIT[it.cho] + JUNG[it.jung] + (JONG_ROM[it.jong] || '')).join('');
   }
-
-  function autoFillRom() {
-    const val = document.getElementById('inKorean').value.trim();
-    document.getElementById('inRom').value = val ? hangulToRom(val) : '';
-  }
-
-  function autoFillEditRom() {
-    const val = document.getElementById('editKorean').value.trim();
-    document.getElementById('editRom').value = val ? hangulToRom(val) : '';
-  }
+  function autoFillRom() { const v = document.getElementById('inKorean').value.trim(); document.getElementById('inRom').value = v ? hangulToRom(v) : ''; }
+  function autoFillEditRom() { const v = document.getElementById('editKorean').value.trim(); document.getElementById('editRom').value = v ? hangulToRom(v) : ''; }
 
   function checkKoreanInput(korean, excludeId = null) {
     const warnings = [];
-    if (/[\u1100-\u11FF\u3130-\u318F]/.test(korean)) warnings.push('• 检测到未拼完整的韩文字母（如 ㄱ、ㅏ 等），可能是输入法没拼完');
+    if (/[\u1100-\u11FF\u3130-\u318F]/.test(korean)) warnings.push('• 检测到未拼完整的韩文字母（如 ㄱ、ㅏ 等）');
     if (/[A-Za-z\u4E00-\u9FFF]/.test(korean)) warnings.push('• 韩文单词里混入了英文或中文字符');
     const dup = words.find(w => w.korean === korean && w.id !== excludeId);
     if (dup) warnings.push(`• 词库里已经存在「${dup.korean}」（意思：${dup.meaning}）`);
@@ -735,26 +739,15 @@
     return true;
   }
 
-  // ===== 熟练度与间隔计算（巴黎时间自然日） =====
   function calcNextInterval(w, q) {
     const reps = w.reps || 0, iv = w.interval || 0, ease = w.ease || 2.5;
     if (q === 0) return { reps: 0, interval: 0, nextReview: Date.now() + 60000, label: '1分钟' };
-    if (q === 1) {
-      const nextIv = Math.max(iv + 1, Math.round((iv || 1) * 1.2));
-      return { reps, interval: nextIv, nextReview: getNextParisDayStart(nextIv), label: nextIv === 1 ? '明天' : `${nextIv}天后` };
-    }
-    if (q === 2) {
-      const nextReps = reps + 1;
-      const nextIv = nextReps === 1 ? 3 : nextReps === 2 ? 7 : Math.round((iv || 3) * ease);
-      return { reps: nextReps, interval: nextIv, nextReview: getNextParisDayStart(nextIv), label: `${nextIv}天后` };
-    }
-    const nextReps = reps + 1;
-    const nextIv = Math.max(7, Math.round((iv || 4) * ease * 1.3));
-    return { reps: nextReps, interval: nextIv, nextReview: getNextParisDayStart(nextIv), label: `${nextIv}天后` };
+    if (q === 1) { const nextIv = Math.max(iv + 1, Math.round((iv || 1) * 1.2)); return { reps, interval: nextIv, nextReview: getNextParisDayStart(nextIv), label: nextIv === 1 ? '明天' : `${nextIv}天后` }; }
+    if (q === 2) { const nr = reps + 1, nextIv = nr === 1 ? 3 : nr === 2 ? 7 : Math.round((iv || 3) * ease); return { reps: nr, interval: nextIv, nextReview: getNextParisDayStart(nextIv), label: `${nextIv}天后` }; }
+    const nr = reps + 1, nextIv = Math.max(7, Math.round((iv || 4) * ease * 1.3));
+    return { reps: nr, interval: nextIv, nextReview: getNextParisDayStart(nextIv), label: `${nextIv}天后` };
   }
-
   function getMasteryScore(w) { return (w.interval || 0) * 10 + (w.reps || 0); }
-
   function getMasteryBadge(w) {
     const iv = w.interval || 0, reps = w.reps || 0;
     if (iv >= 7 || reps >= 3) return { label: `熟练 (${iv}天)`, cls: 'm-mastered' };
@@ -767,195 +760,147 @@
   let selectedReviewPos = JSON.parse(localStorage.getItem(REVIEW_POS_KEY) || 'null') || [...POS_LIST];
   function isAllPosSelected() { return selectedReviewPos.length === POS_LIST.length; }
   function saveReviewPos() { localStorage.setItem(REVIEW_POS_KEY, JSON.stringify(selectedReviewPos)); }
-
   function selectAllReviewPos() { selectedReviewPos = [...POS_LIST]; saveReviewPos(); renderReviewPosChips(); loadNextCard(); }
-
   function toggleReviewPos(pos) {
     if (pos === 'ALL') { selectAllReviewPos(); return; }
     if (isAllPosSelected()) selectedReviewPos = [pos];
-    else if (selectedReviewPos.includes(pos)) {
-      selectedReviewPos = selectedReviewPos.filter(p => p !== pos);
-      if (selectedReviewPos.length === 0) selectedReviewPos = [...POS_LIST];
-    } else selectedReviewPos.push(pos);
+    else if (selectedReviewPos.includes(pos)) { selectedReviewPos = selectedReviewPos.filter(p => p !== pos); if (!selectedReviewPos.length) selectedReviewPos = [...POS_LIST]; }
+    else selectedReviewPos.push(pos);
     saveReviewPos(); renderReviewPosChips(); loadNextCard();
   }
-
   function renderReviewPosChips() {
-    const container = document.getElementById('reviewPosChips');
-    if (!container) return;
-    const allActive = isAllPosSelected();
-    let html = `<button class="pos-chip ${allActive ? 'active' : ''}" onclick="toggleReviewPos('ALL')">全部</button>`;
-    html += POS_LIST.map(pos => `<button class="pos-chip ${!allActive && selectedReviewPos.includes(pos) ? 'active' : ''}" onclick="toggleReviewPos('${pos}')">${pos}</button>`).join('');
-    container.innerHTML = html;
+    const c = document.getElementById('reviewPosChips'); if (!c) return;
+    const all = isAllPosSelected();
+    c.innerHTML = `<button class="pos-chip ${all ? 'active' : ''}" onclick="toggleReviewPos('ALL')">全部</button>` +
+      POS_LIST.map(p => `<button class="pos-chip ${!all && selectedReviewPos.includes(p) ? 'active' : ''}" onclick="toggleReviewPos('${p}')">${p}</button>`).join('');
   }
 
   // ===== 科学抽背页 =====
   let selectedQuizPos = JSON.parse(localStorage.getItem(QUIZ_POS_KEY) || 'null') || [...POS_LIST];
-  let quizDeck = [], quizIndex = 0, quizKnowCount = 0, quizMissedWords = [];
-  let currentQuizWord = null, isQuizFlipped = false;
-
+  let quizDeck = [], quizIndex = 0, quizKnowCount = 0, quizMissedWords = [], currentQuizWord = null, isQuizFlipped = false;
   function isAllQuizPosSelected() { return selectedQuizPos.length === POS_LIST.length; }
   function saveQuizPos() { localStorage.setItem(QUIZ_POS_KEY, JSON.stringify(selectedQuizPos)); }
-  function selectAllQuizPos() { selectedQuizPos = [...POS_LIST]; saveQuizPos(); renderQuizPosChips(); startQuizRound(); }
-
+  function selectAllQuizPos() { selectedQuizPos = [...POS_LIST]; document.getElementById('quizScope').value = 'all'; saveQuizPos(); renderQuizPosChips(); startQuizRound(); }
   function toggleQuizPos(pos) {
-    if (pos === 'ALL') { selectAllQuizPos(); return; }
+    if (pos === 'ALL') { selectedQuizPos = [...POS_LIST]; saveQuizPos(); renderQuizPosChips(); startQuizRound(); return; }
     if (isAllQuizPosSelected()) selectedQuizPos = [pos];
-    else if (selectedQuizPos.includes(pos)) {
-      selectedQuizPos = selectedQuizPos.filter(p => p !== pos);
-      if (selectedQuizPos.length === 0) selectedQuizPos = [...POS_LIST];
-    } else selectedQuizPos.push(pos);
+    else if (selectedQuizPos.includes(pos)) { selectedQuizPos = selectedQuizPos.filter(p => p !== pos); if (!selectedQuizPos.length) selectedQuizPos = [...POS_LIST]; }
+    else selectedQuizPos.push(pos);
     saveQuizPos(); renderQuizPosChips(); startQuizRound();
   }
-
   function renderQuizPosChips() {
-    const container = document.getElementById('quizPosChips');
-    if (!container) return;
-    const allActive = isAllQuizPosSelected();
-    let html = `<button class="pos-chip ${allActive ? 'active' : ''}" onclick="toggleQuizPos('ALL')">全部</button>`;
-    html += POS_LIST.map(pos => `<button class="pos-chip ${!allActive && selectedQuizPos.includes(pos) ? 'active' : ''}" onclick="toggleQuizPos('${pos}')">${pos}</button>`).join('');
-    container.innerHTML = html;
+    const c = document.getElementById('quizPosChips'); if (!c) return;
+    const all = isAllQuizPosSelected();
+    c.innerHTML = `<button class="pos-chip ${all ? 'active' : ''}" onclick="toggleQuizPos('ALL')">全部</button>` +
+      POS_LIST.map(p => `<button class="pos-chip ${!all && selectedQuizPos.includes(p) ? 'active' : ''}" onclick="toggleQuizPos('${p}')">${p}</button>`).join('');
   }
-
-  function shuffleArray(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
+  function shuffleArray(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
   function startQuizRound(customPool = null) {
     let pool;
     if (customPool) pool = shuffleArray(customPool);
     else {
-      const filtered = words.filter(w => selectedQuizPos.includes(w.pos || '其他'));
+      const scope = document.getElementById('quizScope').value;
+      const filtered = words.filter((w, idx) => {
+        const num = getWordNum(w, idx);
+        const matchRange = scope === 'all' || (num >= studySettings.start && num <= studySettings.end);
+        return matchRange && selectedQuizPos.includes(w.pos || '其他');
+      });
       const mode = document.getElementById('quizMode').value;
       const size = parseInt(document.getElementById('quizSize').value, 10) || 0;
-      if (mode === 'weak_first') {
-        const shuffled = shuffleArray(filtered);
-        shuffled.sort((a, b) => getMasteryScore(a) - getMasteryScore(b));
-        pool = shuffleArray(size > 0 ? shuffled.slice(0, size) : shuffled);
-      } else {
-        const shuffled = shuffleArray(filtered);
-        pool = size > 0 ? shuffled.slice(0, size) : shuffled;
-      }
+      const shuffled = shuffleArray(filtered);
+      if (mode === 'weak_first') { shuffled.sort((a, b) => getMasteryScore(a) - getMasteryScore(b)); pool = shuffleArray(size > 0 ? shuffled.slice(0, size) : shuffled); }
+      else pool = size > 0 ? shuffled.slice(0, size) : shuffled;
     }
     quizDeck = pool; quizIndex = 0; quizKnowCount = 0; quizMissedWords = [];
     document.getElementById('quizSummary').style.display = 'none';
     renderQuizCard();
   }
-
   function retryMissedQuiz() { if (!quizMissedWords.length) startQuizRound(); else startQuizRound(quizMissedWords); }
-
   function answerQuiz(known) {
     if (!currentQuizWord) return;
     if (known) { quizKnowCount++; showToast('✅ 会了'); }
-    else { quizMissedWords.push(currentQuizWord); showToast('❌ 不会，已记入本组错词'); }
+    else { quizMissedWords.push(currentQuizWord); showToast('❌ 不会，已记入错词'); }
     quizIndex++;
-    if (quizIndex >= quizDeck.length) showQuizSummary();
-    else renderQuizCard();
+    if (quizIndex >= quizDeck.length) showQuizSummary(); else renderQuizCard();
   }
-
   function showQuizSummary() {
     document.getElementById('quizContainer').style.display = 'none';
     document.getElementById('emptyQuiz').style.display = 'none';
     document.getElementById('quizSummary').style.display = 'block';
-    const total = quizDeck.length, missCount = quizMissedWords.length;
-    const pct = total > 0 ? Math.round((quizKnowCount / total) * 100) : 0;
+    const total = quizDeck.length, missCount = quizMissedWords.length, pct = total > 0 ? Math.round((quizKnowCount / total) * 100) : 0;
     document.getElementById('quizProgress').textContent = `本组完成：${total} / ${total}`;
     document.getElementById('quizScoreBar').textContent = `会 ${quizKnowCount} · 不会 ${missCount}`;
     document.getElementById('quizAccuracy').textContent = `${pct}%`;
     document.getElementById('quizSummaryText').textContent = `会 ${quizKnowCount} 个 · 不会 ${missCount} 个`;
-
-    const retryBtn = document.getElementById('retryMissBtn');
-    const missListEl = document.getElementById('quizMissList');
+    const retryBtn = document.getElementById('retryMissBtn'), missListEl = document.getElementById('quizMissList');
     if (missCount > 0) {
-      retryBtn.style.display = 'inline-block';
-      retryBtn.textContent = `🔁 重测错词 (${missCount})`;
+      retryBtn.style.display = 'inline-block'; retryBtn.textContent = `🔁 重测错词 (${missCount})`;
       missListEl.style.display = 'block';
       missListEl.innerHTML = quizMissedWords.map(w => `
         <div class="miss-item">
           <div style="min-width:0; flex:1;">
-            <div style="font-weight:700; font-size:15px;">${escapeHtml(w.korean)}</div>
+            <div style="font-weight:700; font-size:15px;">#${getWordNum(w)} ${escapeHtml(w.korean)}</div>
             <div style="font-size:12px; color:var(--muted);">${w.rom ? escapeHtml(w.rom) + ' · ' : ''}${escapeHtml(renderMeaningInlineText(w))}</div>
           </div>
           <button class="secondary-btn" onclick="speak('${w.korean.replace(/'/g, "\\'")}')">🔊</button>
-        </div>
-      `).join('');
-    } else {
-      retryBtn.style.display = 'none';
-      missListEl.style.display = 'none';
-      missListEl.innerHTML = '';
-    }
+        </div>`).join('');
+    } else { retryBtn.style.display = 'none'; missListEl.style.display = 'none'; missListEl.innerHTML = ''; }
     currentQuizWord = null;
   }
-
   function renderQuizCard() {
     const total = quizDeck.length;
     document.getElementById('quizScoreBar').textContent = `会 ${quizKnowCount} · 不会 ${quizMissedWords.length}`;
     if (total === 0) {
-      document.getElementById('quizContainer').style.display = 'none';
-      document.getElementById('quizSummary').style.display = 'none';
-      document.getElementById('emptyQuiz').style.display = 'block';
-      document.getElementById('quizProgress').textContent = '本组：0 / 0';
-      currentQuizWord = null;
-      return;
+      document.getElementById('quizContainer').style.display = 'none'; document.getElementById('quizSummary').style.display = 'none';
+      document.getElementById('emptyQuiz').style.display = 'block'; document.getElementById('quizProgress').textContent = '本组：0 / 0';
+      currentQuizWord = null; return;
     }
-    document.getElementById('quizContainer').style.display = 'block';
-    document.getElementById('quizSummary').style.display = 'none';
-    document.getElementById('emptyQuiz').style.display = 'none';
+    document.getElementById('quizContainer').style.display = 'block'; document.getElementById('quizSummary').style.display = 'none'; document.getElementById('emptyQuiz').style.display = 'none';
     document.getElementById('quizProgress').textContent = `本组：${quizIndex + 1} / ${total}`;
-
-    currentQuizWord = quizDeck[quizIndex];
-    isQuizFlipped = false;
-    const card = document.getElementById('quizCard');
-    card.classList.remove('flipped', 'dragging');
-    card.style.transform = '';
-
-    document.getElementById('qFrontPos').textContent = currentQuizWord.pos || '单词';
-    document.getElementById('qBackPos').textContent = currentQuizWord.pos || '单词';
-    document.getElementById('qFrontWord').textContent = currentQuizWord.korean;
-    document.getElementById('qBackWord').textContent = currentQuizWord.korean;
+    currentQuizWord = quizDeck[quizIndex]; isQuizFlipped = false;
+    const card = document.getElementById('quizCard'); card.classList.remove('flipped', 'dragging'); card.style.transform = '';
+    const numStr = `#${getWordNum(currentQuizWord)}`;
+    document.getElementById('qFrontNum').textContent = numStr; document.getElementById('qBackNum').textContent = numStr;
+    document.getElementById('qFrontPos').textContent = currentQuizWord.pos || '单词'; document.getElementById('qBackPos').textContent = currentQuizWord.pos || '单词';
+    document.getElementById('qFrontWord').textContent = currentQuizWord.korean; document.getElementById('qBackWord').textContent = currentQuizWord.korean;
     document.getElementById('qBackRom').textContent = currentQuizWord.rom || '';
     document.getElementById('qBackMeaning').innerHTML = renderMeaningHTML(currentQuizWord);
-
-    const exEl = document.getElementById('qBackExample');
-    const exText = (currentQuizWord.example || '').trim();
-    if (exText) { exEl.textContent = exText; exEl.style.display = 'block'; }
-    else { exEl.textContent = ''; exEl.style.display = 'none'; }
-
+    const exEl = document.getElementById('qBackExample'), exText = (currentQuizWord.example || '').trim();
+    if (exText) { exEl.textContent = exText; exEl.style.display = 'block'; } else { exEl.textContent = ''; exEl.style.display = 'none'; }
     triggerCardEnter('quizScene');
   }
-
-  function flipQuizCard(forceState) {
-    if (!currentQuizWord) return;
-    isQuizFlipped = typeof forceState === 'boolean' ? forceState : !isQuizFlipped;
-    const card = document.getElementById('quizCard');
-    card.style.transform = '';
-    card.classList.toggle('flipped', isQuizFlipped);
-  }
+  function flipQuizCard(forceState) { if (!currentQuizWord) return; isQuizFlipped = typeof forceState === 'boolean' ? forceState : !isQuizFlipped; const c = document.getElementById('quizCard'); c.style.transform = ''; c.classList.toggle('flipped', isQuizFlipped); }
 
   // ===== 核心逻辑与存储 =====
   let words = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || DEFAULT_WORDS;
   let currentWord = null, isFlipped = false;
-
-  function saveLocal() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
-    updateStats();
-    const url = localStorage.getItem(CLOUD_URL_KEY);
-    if (url) pushToCloud(true);
-  }
+  function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(words)); updateStats(); const url = localStorage.getItem(CLOUD_URL_KEY); if (url) pushToCloud(true); }
 
   function getFilteredDueWords() {
+    resetDailyNewIfNeeded();
     const now = Date.now();
-    return words.filter(w => selectedReviewPos.includes(w.pos || '其他') && (!w.nextReview || w.nextReview <= now));
+    const dueOld = [];
+    const dueNew = [];
+    words.forEach((w, idx) => {
+      const num = getWordNum(w, idx);
+      if (num < studySettings.start || num > studySettings.end) return;
+      if (!selectedReviewPos.includes(w.pos || '其他')) return;
+      if (!w.nextReview || w.nextReview <= now) {
+        if ((w.reps || 0) === 0 && !w.nextReview) dueNew.push(w);
+        else dueOld.push(w);
+      }
+    });
+    // 按编号从小到大排列新词，确保严格按老师布置的顺序学
+    dueNew.sort((a, b) => getWordNum(a) - getWordNum(b));
+    const limit = studySettings.dailyNewLimit || 0;
+    const allowedNew = limit > 0 ? Math.max(0, limit - (studySettings.newDoneToday || 0)) : dueNew.length;
+    return dueOld.concat(dueNew.slice(0, allowedNew));
   }
 
   function updateStats() {
     const due = getFilteredDueWords();
-    document.getElementById('dueCount').textContent = `${isAllPosSelected() ? '今日待复习' : '所选分类待复习'}：${due.length}`;
+    document.getElementById('dueCount').textContent = `范围 #${studySettings.start}~#${studySettings.end} 待复习：${due.length}`;
     document.getElementById('totalCount').textContent = `总词库：${words.length}`;
   }
 
@@ -964,7 +909,7 @@
     document.getElementById(`tab-${tab}`).classList.add('active');
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     if (tab === 'review') { renderReviewPosChips(); loadNextCard(); }
-    if (tab === 'quiz') { renderQuizPosChips(); if (quizDeck.length === 0) startQuizRound(); }
+    if (tab === 'quiz') { renderQuizPosChips(); startQuizRound(); }
     if (tab === 'list') { renderList(); updateCacheStatus(); }
   }
 
@@ -974,250 +919,150 @@
     if (due.length === 0) {
       document.getElementById('reviewContainer').style.display = 'none';
       document.getElementById('emptyReview').style.display = 'block';
-      document.getElementById('emptyReviewTitle').textContent = isAllPosSelected() ? '今日任务已完成！' : '所选分类暂无待复习单词';
-      currentWord = null;
-      return;
+      currentWord = null; return;
     }
     document.getElementById('reviewContainer').style.display = 'block';
     document.getElementById('emptyReview').style.display = 'none';
-    currentWord = due[0];
-    isFlipped = false;
-    const card = document.getElementById('flashcard');
-    card.classList.remove('flipped', 'dragging');
-    card.style.transform = '';
+    currentWord = due[0]; isFlipped = false;
+    const card = document.getElementById('flashcard'); card.classList.remove('flipped', 'dragging'); card.style.transform = '';
     document.getElementById('rateButtons').style.visibility = 'hidden';
-
     for (let q = 0; q < 4; q++) document.getElementById(`iv${q}`).textContent = calcNextInterval(currentWord, q).label;
-
-    document.getElementById('frontPos').textContent = currentWord.pos || '单词';
-    document.getElementById('backPos').textContent = currentWord.pos || '单词';
-    document.getElementById('frontWord').textContent = currentWord.korean;
-    document.getElementById('backWord').textContent = currentWord.korean;
+    const numStr = `#${getWordNum(currentWord)}`;
+    document.getElementById('frontNum').textContent = numStr; document.getElementById('backNum').textContent = numStr;
+    document.getElementById('frontPos').textContent = currentWord.pos || '单词'; document.getElementById('backPos').textContent = currentWord.pos || '单词';
+    document.getElementById('frontWord').textContent = currentWord.korean; document.getElementById('backWord').textContent = currentWord.korean;
     document.getElementById('backRom').textContent = currentWord.rom || '';
     document.getElementById('backMeaning').innerHTML = renderMeaningHTML(currentWord);
-
-    const exampleEl = document.getElementById('backExample');
-    const exampleText = (currentWord.example || '').trim();
-    if (exampleText) { exampleEl.textContent = exampleText; exampleEl.style.display = 'block'; }
-    else { exampleEl.textContent = ''; exampleEl.style.display = 'none'; }
-
+    const exEl = document.getElementById('backExample'), exText = (currentWord.example || '').trim();
+    if (exText) { exEl.textContent = exText; exEl.style.display = 'block'; } else { exEl.textContent = ''; exEl.style.display = 'none'; }
     triggerCardEnter('cardScene');
   }
 
-  function flipCard(forceState) {
-    if (!currentWord) return;
-    isFlipped = typeof forceState === 'boolean' ? forceState : !isFlipped;
-    const card = document.getElementById('flashcard');
-    card.style.transform = '';
-    card.classList.toggle('flipped', isFlipped);
-    document.getElementById('rateButtons').style.visibility = isFlipped ? 'visible' : 'hidden';
-  }
+  function flipCard(forceState) { if (!currentWord) return; isFlipped = typeof forceState === 'boolean' ? forceState : !isFlipped; const c = document.getElementById('flashcard'); c.style.transform = ''; c.classList.toggle('flipped', isFlipped); document.getElementById('rateButtons').style.visibility = isFlipped ? 'visible' : 'hidden'; }
 
   // ===== Gemini TTS 多模型自动轮换 + 永久缓存 =====
-  const audioCache = new Map();
-  let currentAudio = null;
-
+  const audioCache = new Map(); let currentAudio = null;
   function saveGeminiKey() {
-    const key = document.getElementById('geminiKey').value.trim();
-    localStorage.setItem(GEMINI_KEY_STORAGE, key);
+    const key = document.getElementById('geminiKey').value.trim(); localStorage.setItem(GEMINI_KEY_STORAGE, key);
     document.getElementById('geminiStatus').textContent = key ? '✅ 已保存 Gemini Key，4 个 TTS 模型将自动轮换并缓存' : '当前发音：系统自带语音';
     showToast(key ? '已保存 Gemini Key' : '已切换为系统语音');
   }
-
   function setSoundState(state) {
     ['soundIconFront', 'soundIconBack', 'qSoundIconFront', 'qSoundIconBack'].forEach(id => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = state === 'loading' ? '⏳' : '🔊';
-      el.classList.toggle('playing', state === 'playing' || state === 'loading');
+      const el = document.getElementById(id); if (!el) return;
+      el.textContent = state === 'loading' ? '⏳' : '🔊'; el.classList.toggle('playing', state === 'playing' || state === 'loading');
     });
   }
-
   function pickBestKoreanVoice() {
     if (!('speechSynthesis' in window)) return null;
-    const voices = window.speechSynthesis.getVoices().filter(v => (v.lang || '').toLowerCase().startsWith('ko'));
-    if (!voices.length) return null;
-    return (
-      voices.find(v => /premium|enhanced/i.test(v.name) && /sora|yuna/i.test(v.name)) ||
-      voices.find(v => /premium|enhanced/i.test(v.name)) ||
-      voices.find(v => /sora|yuna/i.test(v.name)) ||
-      voices[0]
-    );
+    const vs = window.speechSynthesis.getVoices().filter(v => (v.lang || '').toLowerCase().startsWith('ko'));
+    if (!vs.length) return null;
+    return vs.find(v => /premium|enhanced/i.test(v.name) && /sora|yuna/i.test(v.name)) || vs.find(v => /premium|enhanced/i.test(v.name)) || vs.find(v => /sora|yuna/i.test(v.name)) || vs[0];
   }
-
   function speakFallback(text) {
     if (!('speechSynthesis' in window)) { setSoundState('idle'); return alert('当前浏览器不支持语音朗读'); }
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR';
-    const bestVoice = pickBestKoreanVoice();
-    if (bestVoice) u.voice = bestVoice;
-    u.rate = 1.0;
-    setSoundState('playing');
-    u.onend = u.onerror = () => setSoundState('idle');
-    window.speechSynthesis.speak(u);
+    window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR';
+    const bv = pickBestKoreanVoice(); if (bv) u.voice = bv; setSoundState('playing'); u.onend = u.onerror = () => setSoundState('idle'); window.speechSynthesis.speak(u);
   }
-
   async function speak(text) {
-    if (!text) return;
-    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-
-    const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
-    if (!apiKey) { speakFallback(text); return; }
-
+    if (!text) return; if (currentAudio) { currentAudio.pause(); currentAudio = null; } if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); if (!apiKey) { speakFallback(text); return; }
     try {
       let dataUrl = audioCache.get(text) || await idbGetAudio(text);
       if (dataUrl) audioCache.set(text, dataUrl);
       else {
         setSoundState('loading');
-        const TTS_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts', 'gemini-2.5-flash-tts'];
+        const models = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts', 'gemini-2.5-flash-tts'];
         let inlineData = null, lastErr = null;
-        for (const model of TTS_MODELS) {
+        for (const m of models) {
           try {
-            const res = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-              {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  contents: [{ parts: [{ text }] }],
-                  generationConfig: { responseModalities: ['AUDIO'], speechConfig: { languageCode: 'ko-KR', voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } } }
-                })
-              }
-            );
-            if (!res.ok) throw new Error(`${model} HTTP ${res.status}`);
-            const data = await res.json();
-            const candidate = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-            if (candidate && candidate.data) { inlineData = candidate; break; }
-          } catch (e) { lastErr = e; console.warn('尝试模型失败，切换下一个:', e.message); }
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { languageCode: 'ko-KR', voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } } } })
+            });
+            if (!res.ok) throw new Error(`${m} HTTP ${res.status}`);
+            const data = await res.json(), cand = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+            if (cand && cand.data) { inlineData = cand; break; }
+          } catch (e) { lastErr = e; }
         }
         if (!inlineData) throw lastErr || new Error('所有 TTS 模型均无音频返回');
         dataUrl = `data:${inlineData.mimeType || 'audio/wav'};base64,${inlineData.data}`;
-        audioCache.set(text, dataUrl);
-        await idbSetAudio(text, dataUrl);
+        audioCache.set(text, dataUrl); await idbSetAudio(text, dataUrl);
       }
-      setSoundState('playing');
-      const audio = new Audio(dataUrl);
-      currentAudio = audio;
-      audio.onended = audio.onerror = () => setSoundState('idle');
-      await audio.play();
-    } catch (err) {
-      console.warn('Gemini 语音失败，回退到系统语音:', err);
-      speakFallback(text);
-    }
+      setSoundState('playing'); const audio = new Audio(dataUrl); currentAudio = audio; audio.onended = audio.onerror = () => setSoundState('idle'); await audio.play();
+    } catch { speakFallback(text); }
   }
 
   function bindCardGestures(sceneId, cardId, getWord, getFlipped, setFlipped) {
-    const scene = document.getElementById(sceneId), card = document.getElementById(cardId);
-    if (!scene || !card) return;
+    const scene = document.getElementById(sceneId), card = document.getElementById(cardId); if (!scene || !card) return;
     let startY = 0, deltaY = 0, dragging = false, clickTimer = null, lastTouchTime = 0;
-
-    scene.addEventListener('touchstart', e => {
-      if (!getWord() || e.touches.length !== 1) return;
-      startY = e.touches[0].clientY; deltaY = 0; dragging = true; card.classList.add('dragging');
-    }, { passive: true });
-    scene.addEventListener('touchmove', e => {
-      if (!dragging) return;
-      deltaY = e.touches[0].clientY - startY;
-      card.style.transform = `translateY(${Math.max(-90, Math.min(90, deltaY)) * 0.45}px) rotateY(${getFlipped() ? 180 : 0}deg)`;
-    }, { passive: true });
+    scene.addEventListener('touchstart', e => { if (!getWord() || e.touches.length !== 1) return; startY = e.touches[0].clientY; deltaY = 0; dragging = true; card.classList.add('dragging'); }, { passive: true });
+    scene.addEventListener('touchmove', e => { if (!dragging) return; deltaY = e.touches[0].clientY - startY; card.style.transform = `translateY(${Math.max(-90, Math.min(90, deltaY)) * 0.45}px) rotateY(${getFlipped() ? 180 : 0}deg)`; }, { passive: true });
     scene.addEventListener('touchend', () => {
-      if (!dragging) return;
-      dragging = false; lastTouchTime = Date.now(); card.classList.remove('dragging'); card.style.transform = '';
-      if (deltaY < -45 && !getFlipped()) setFlipped(true);
-      else if (deltaY > 45 && getFlipped()) setFlipped(false);
-      else if (Math.abs(deltaY) < 12) speak(getWord().korean);
-      deltaY = 0;
+      if (!dragging) return; dragging = false; lastTouchTime = Date.now(); card.classList.remove('dragging'); card.style.transform = '';
+      if (deltaY < -45 && !getFlipped()) setFlipped(true); else if (deltaY > 45 && getFlipped()) setFlipped(false); else if (Math.abs(deltaY) < 12) speak(getWord().korean); deltaY = 0;
     });
     scene.addEventListener('click', () => {
       if (Date.now() - lastTouchTime < 500 || !getWord()) return;
-      if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; setFlipped(); }
-      else clickTimer = setTimeout(() => { clickTimer = null; speak(getWord().korean); }, 230);
+      if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; setFlipped(); } else clickTimer = setTimeout(() => { clickTimer = null; speak(getWord().korean); }, 230);
     });
   }
-
   bindCardGestures('cardScene', 'flashcard', () => currentWord, () => isFlipped, flipCard);
   bindCardGestures('quizScene', 'quizCard', () => currentQuizWord, () => isQuizFlipped, flipQuizCard);
 
   const RATE_NAMES = ['忘记', '模糊', '记得', '轻松'];
   function rateWord(q) {
     if (!currentWord) return;
+    const isNew = (currentWord.reps || 0) === 0 && !currentWord.nextReview;
+    if (isNew && q > 0) {
+      resetDailyNewIfNeeded();
+      studySettings.newDoneToday = (studySettings.newDoneToday || 0) + 1;
+      localStorage.setItem(STUDY_SETTINGS_KEY, JSON.stringify(studySettings));
+    }
     const res = calcNextInterval(currentWord, q);
-    currentWord.reps = res.reps;
-    currentWord.interval = res.interval;
-    currentWord.nextReview = res.nextReview;
-    saveLocal();
-    showToast(`${RATE_NAMES[q]} · ${res.label}复习`);
-    loadNextCard();
+    currentWord.reps = res.reps; currentWord.interval = res.interval; currentWord.nextReview = res.nextReview;
+    saveLocal(); showToast(`${RATE_NAMES[q]} · ${res.label}复习`); loadNextCard();
   }
 
   function addWord() {
-    const korean = document.getElementById('inKorean').value.trim();
-    const rom = document.getElementById('inRom').value.trim();
-    const meaning = document.getElementById('inMeaning').value.trim();
-    const reading = document.getElementById('inReading').value.trim();
-    const pos = document.getElementById('inPos').value;
-    const example = document.getElementById('inExample').value.trim();
+    const korean = document.getElementById('inKorean').value.trim(), rom = document.getElementById('inRom').value.trim(),
+      meaning = document.getElementById('inMeaning').value.trim(), reading = document.getElementById('inReading').value.trim(),
+      pos = document.getElementById('inPos').value, example = document.getElementById('inExample').value.trim();
     if (!korean || !meaning) return alert('请至少填写「韩文单词」和「意思」');
     if (!checkKoreanInput(korean)) return;
-
     words.unshift({ id: Date.now().toString(), korean, rom, meaning, reading, pos, example, reps: 0, interval: 0, ease: 2.5, nextReview: 0 });
-    saveLocal();
-    document.getElementById('inKorean').value = '';
-    document.getElementById('inRom').value = '';
-    document.getElementById('inMeaning').value = '';
-    document.getElementById('inReading').value = '';
-    document.getElementById('inExample').value = '';
+    saveLocal(); document.getElementById('inKorean').value = ''; document.getElementById('inRom').value = '';
+    document.getElementById('inMeaning').value = ''; document.getElementById('inReading').value = ''; document.getElementById('inExample').value = '';
     showToast(`已录入「${korean}」`);
   }
 
   function openEditModal(id) {
-    const w = words.find(item => item.id === id);
-    if (!w) return;
-    document.getElementById('editId').value = w.id;
-    document.getElementById('editKorean').value = w.korean || '';
-    document.getElementById('editRom').value = w.rom || '';
-    document.getElementById('editMeaning').value = w.meaning || '';
-    document.getElementById('editReading').value = w.reading || '';
-    document.getElementById('editPos').value = w.pos || '名词';
-    document.getElementById('editExample').value = w.example || '';
-    document.getElementById('editModal').classList.add('show');
+    const w = words.find(i => i.id === id); if (!w) return;
+    document.getElementById('editId').value = w.id; document.getElementById('editKorean').value = w.korean || '';
+    document.getElementById('editRom').value = w.rom || ''; document.getElementById('editMeaning').value = w.meaning || '';
+    document.getElementById('editReading').value = w.reading || ''; document.getElementById('editPos').value = w.pos || '名词';
+    document.getElementById('editExample').value = w.example || ''; document.getElementById('editModal').classList.add('show');
   }
-
   function closeEditModal() { document.getElementById('editModal').classList.remove('show'); }
-
   function saveEdit() {
-    const id = document.getElementById('editId').value;
-    const korean = document.getElementById('editKorean').value.trim();
-    const rom = document.getElementById('editRom').value.trim();
-    const meaning = document.getElementById('editMeaning').value.trim();
-    const reading = document.getElementById('editReading').value.trim();
-    const pos = document.getElementById('editPos').value;
-    const example = document.getElementById('editExample').value.trim();
+    const id = document.getElementById('editId').value, korean = document.getElementById('editKorean').value.trim(),
+      rom = document.getElementById('editRom').value.trim(), meaning = document.getElementById('editMeaning').value.trim(),
+      reading = document.getElementById('editReading').value.trim(), pos = document.getElementById('editPos').value,
+      example = document.getElementById('editExample').value.trim();
     if (!korean || !meaning) return alert('请至少填写「韩文单词」和「意思」');
     if (!checkKoreanInput(korean, id)) return;
-
-    const idx = words.findIndex(item => item.id === id);
+    const idx = words.findIndex(i => i.id === id);
     if (idx !== -1) {
-      const oldKorean = words[idx].korean;
-      if (oldKorean && oldKorean !== korean) idbDeleteAudio(oldKorean);
+      if (words[idx].korean && words[idx].korean !== korean) idbDeleteAudio(words[idx].korean);
       words[idx] = { ...words[idx], korean, rom, meaning, reading, pos, example };
-      saveLocal(); renderList(); closeEditModal();
-      showToast('已保存修改');
+      saveLocal(); renderList(); closeEditModal(); showToast('已保存修改');
     }
   }
-
   function deleteWord(id) {
-    const target = words.find(w => w.id === id);
-    if (!target) return;
-    if (!confirm(`确定删除「${target.korean}」吗？它的本地语音缓存也会一并删除。`)) return;
-    idbDeleteAudio(target.korean);
-    words = words.filter(w => w.id !== id);
-    quizDeck = quizDeck.filter(w => w.id !== id);
-    quizMissedWords = quizMissedWords.filter(w => w.id !== id);
-    saveLocal(); renderList();
-    showToast(`已删除「${target.korean}」`);
+    const t = words.find(w => w.id === id); if (!t) return;
+    if (!confirm(`确定删除「${t.korean}」吗？它的本地语音缓存也会一并删除。`)) return;
+    idbDeleteAudio(t.korean); words = words.filter(w => w.id !== id);
+    saveLocal(); renderList(); showToast(`已删除「${t.korean}」`);
   }
 
   function renderList() {
@@ -1225,29 +1070,30 @@
     const posFilter = document.getElementById('filterPos').value;
     const sortOrder = document.getElementById('sortOrder').value;
     const listEl = document.getElementById('wordList');
-
-    let filtered = words.filter(w => {
-      const matchKw = (w.korean || '').toLowerCase().includes(kw) ||
-        (w.meaning || '').toLowerCase().includes(kw) ||
-        (w.reading || '').toLowerCase().includes(kw) ||
-        (w.rom || '').toLowerCase().includes(kw);
-      const matchPos = posFilter === 'ALL' || (w.pos || '其他') === posFilter;
-      return matchKw && matchPos;
+    let filtered = words.filter((w, idx) => {
+      const numStr = `#${getWordNum(w, idx)}`;
+      const matchKw = !kw || (w.korean || '').toLowerCase().includes(kw) || (w.meaning || '').toLowerCase().includes(kw) ||
+        (w.reading || '').toLowerCase().includes(kw) || (w.rom || '').toLowerCase().includes(kw) || numStr.includes(kw);
+      return matchKw && (posFilter === 'ALL' || (w.pos || '其他') === posFilter);
     });
-
-    if (sortOrder === 'mastery_desc') filtered.sort((a, b) => getMasteryScore(b) - getMasteryScore(a));
+    if (sortOrder === 'num_asc') filtered.sort((a, b) => getWordNum(a) - getWordNum(b));
+    else if (sortOrder === 'mastery_desc') filtered.sort((a, b) => getMasteryScore(b) - getMasteryScore(a));
     else if (sortOrder === 'mastery_asc') filtered.sort((a, b) => getMasteryScore(a) - getMasteryScore(b));
 
-    if (!filtered.length) {
-      listEl.innerHTML = '<div style="color:var(--muted); font-size:13px; padding:16px 0; text-align:center;">没有找到匹配的单词</div>';
-      return;
-    }
-    listEl.innerHTML = filtered.map(w => {
+    document.getElementById('wordListTitle').textContent = (kw || posFilter !== 'ALL')
+      ? `我的词库 (${filtered.length} / ${words.length})`
+      : `我的词库 (共 ${words.length} 词)`;
+
+    if (!filtered.length) { listEl.innerHTML = '<div style="color:var(--muted); font-size:13px; padding:16px 0; text-align:center;">没有找到匹配的单词</div>'; return; }
+    // 最多渲染前 250 条保持滚动流畅，可通过搜索或分类查看全部
+    const showSlice = filtered.slice(0, 250);
+    listEl.innerHTML = showSlice.map(w => {
       const badge = getMasteryBadge(w);
       return `
       <div class="word-item">
         <div style="min-width:0; flex:1;">
           <div class="word-item-kr">
+            <span style="font-size:12px; color:var(--muted); font-weight:600;">#${getWordNum(w)}</span>
             <span>${escapeHtml(w.korean)}</span>
             <span style="font-size:12px; color:var(--muted); font-weight:400;">[${escapeHtml(w.pos || '其他')}]</span>
             <span class="mastery-tag ${badge.cls}">${badge.label}</span>
@@ -1260,111 +1106,71 @@
           <button class="secondary-btn" style="color:var(--danger);" onclick="deleteWord('${w.id}')">删</button>
         </div>
       </div>`;
-    }).join('');
+    }).join('') + (filtered.length > 250 ? `<div style="text-align:center; font-size:12px; color:var(--muted); padding:10px 0;">当前共匹配 ${filtered.length} 词，为保证流畅仅显示前 250 条，请用上方搜索或词性筛选查找。</div>` : '');
   }
 
   function exportJSON() {
     const blob = new Blob([JSON.stringify(words, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `hangul_words_${getParisDateStr()}.json`;
-    a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hangul_words_${getParisDateStr()}.json`; a.click();
   }
 
+  // 安全防误触导入弹窗
+  let pendingImportData = null;
   function importJSON(e) {
-    const file = e.target.files[0];
-    if (!file) return;
+    const file = e.target.files[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = ev => {
       try {
         const data = JSON.parse(ev.target.result);
         if (!Array.isArray(data)) throw new Error();
-        const merge = confirm(`检测到 ${data.length} 个单词。\n\n点「确定」= 合并追加到现有词库（自动跳过重复词，推荐）\n点「取消」= 完全覆盖现有词库`);
-        if (merge) {
-          const existingSet = new Set(words.map(w => w.korean));
-          let added = 0;
-          data.forEach((item, idx) => {
-            if (!item || !item.korean || !item.meaning || existingSet.has(item.korean)) return;
-            existingSet.add(item.korean);
-            words.push({
-              id: item.id || `${Date.now()}_${idx}`,
-              korean: String(item.korean).trim(),
-              rom: item.rom || hangulToRom(String(item.korean).trim()),
-              meaning: String(item.meaning).trim(),
-              reading: String(item.reading || '').trim(),
-              pos: POS_LIST.includes(item.pos) ? item.pos : '其他',
-              example: item.example || '',
-              reps: item.reps || 0,
-              interval: item.interval || 0,
-              ease: item.ease || 2.5,
-              nextReview: item.nextReview || 0
-            });
-            added++;
-          });
-          saveLocal(); renderList();
-          alert(`合并完成！新增了 ${added} 个新单词，跳过了重复词。`);
-        } else {
-          words = data; saveLocal(); renderList();
-          alert(`覆盖导入成功，当前共 ${words.length} 个单词！`);
-        }
-      } catch { alert('文件格式不对，请选择导出的 .json 备份文件。'); }
+        pendingImportData = data;
+        document.getElementById('importModalDesc').textContent = `已读取「${file.name}」，共包含 ${data.length} 个单词。\n当前词库共有 ${words.length} 个单词，请选择导入方式：`;
+        document.getElementById('importModal').classList.add('show');
+      } catch { alert('文件格式不对，请选择 .json 词表文件。'); }
       e.target.value = '';
     };
     reader.readAsText(file);
   }
-
-  function saveCloudUrl() {
-    const url = document.getElementById('cloudUrl').value.trim();
-    localStorage.setItem(CLOUD_URL_KEY, url);
-    document.getElementById('syncStatus').textContent = url ? '已保存云端地址，录入或修改单词将自动上传' : '当前模式：本地存储';
-  }
-
-  async function pushToCloud(silent = false) {
-    const url = localStorage.getItem(CLOUD_URL_KEY);
-    if (!url) return !silent && alert('请先填入并保存云端同步地址');
-    try {
-      const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(words) });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      document.getElementById('syncStatus').textContent = `✅ 上次同步（巴黎时间）：${getParisTimeStr()}`;
-      if (!silent) showToast('已成功上传到云端');
-    } catch (err) {
-      document.getElementById('syncStatus').textContent = '❌ 同步失败：' + err.message;
-      if (!silent) alert('上传失败，请检查地址和数据库权限。');
+  function closeImportModal() { pendingImportData = null; document.getElementById('importModal').classList.remove('show'); }
+  function confirmImport(mode) {
+    if (!pendingImportData) return closeImportModal();
+    if (mode === 'merge') {
+      const existingSet = new Set(words.map(w => w.korean)); let added = 0;
+      pendingImportData.forEach((item, idx) => {
+        if (!item || !item.korean || !item.meaning || existingSet.has(item.korean)) return;
+        existingSet.add(item.korean);
+        words.push({ id: item.id || `${Date.now()}_${idx}`, korean: String(item.korean).trim(), rom: item.rom || hangulToRom(String(item.korean).trim()), meaning: String(item.meaning).trim(), reading: String(item.reading || '').trim(), pos: POS_LIST.includes(item.pos) ? item.pos : '其他', example: item.example || '', reps: item.reps || 0, interval: item.interval || 0, ease: item.ease || 2.5, nextReview: item.nextReview || 0 });
+        added++;
+      });
+      saveLocal(); renderList(); closeImportModal(); showToast(`合并完成：新增 ${added} 词，共 ${words.length} 词`);
+    } else if (mode === 'overwrite') {
+      if (!confirm('再次确认：真的要清空现有词库并用新文件完全覆盖吗？')) return;
+      words = pendingImportData; saveLocal(); renderList(); closeImportModal(); showToast(`覆盖完成，当前共 ${words.length} 词`);
     }
   }
 
+  function saveCloudUrl() { const u = document.getElementById('cloudUrl').value.trim(); localStorage.setItem(CLOUD_URL_KEY, u); document.getElementById('syncStatus').textContent = u ? '已保存云端地址，录入或修改单词将自动上传' : '当前模式：本地存储'; }
+  async function pushToCloud(silent = false) {
+    const u = localStorage.getItem(CLOUD_URL_KEY); if (!u) return !silent && alert('请先填入并保存云端同步地址');
+    try { const r = await fetch(u, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(words) }); if (!r.ok) throw new Error('HTTP ' + r.status); document.getElementById('syncStatus').textContent = `✅ 上次同步（巴黎时间）：${getParisTimeStr()}`; if (!silent) showToast('已上传到云端'); }
+    catch (err) { document.getElementById('syncStatus').textContent = '❌ 同步失败：' + err.message; if (!silent) alert('上传失败，请检查地址和权限。'); }
+  }
   async function pullFromCloud() {
-    const url = localStorage.getItem(CLOUD_URL_KEY);
-    if (!url) return alert('请先填入并保存云端同步地址');
-    try {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      if (Array.isArray(data)) {
-        words = data; localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
-        updateStats(); renderList();
-        document.getElementById('syncStatus').textContent = `✅ 已从云端拉取 ${words.length} 个单词`;
-        showToast(`拉取成功（${words.length} 词）`);
-      } else alert('云端暂无数据。');
-    } catch (err) { alert('拉取失败：' + err.message); }
+    const u = localStorage.getItem(CLOUD_URL_KEY); if (!u) return alert('请先填入并保存云端同步地址');
+    try { const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status); const d = await r.json(); if (Array.isArray(d)) { words = d; localStorage.setItem(STORAGE_KEY, JSON.stringify(words)); updateStats(); renderList(); document.getElementById('syncStatus').textContent = `✅ 已从云端拉取 ${words.length} 个单词`; showToast(`拉取成功（${words.length} 词）`); } }
+    catch (err) { alert('拉取失败：' + err.message); }
   }
 
-  document.getElementById('themeBtn').onclick = () => {
-    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
-    document.getElementById('themeBtn').textContent = dark ? '🌙' : '☀️';
-  };
-
+  document.getElementById('themeBtn').onclick = () => { const dark = document.documentElement.getAttribute('data-theme') === 'dark'; document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark'); document.getElementById('themeBtn').textContent = dark ? '🌙' : '☀️'; };
   document.getElementById('cloudUrl').value = localStorage.getItem(CLOUD_URL_KEY) || '';
   if (localStorage.getItem(CLOUD_URL_KEY)) document.getElementById('syncStatus').textContent = '已配置云端地址，点「从云端拉取」即可同步';
-  const savedGeminiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
-  document.getElementById('geminiKey').value = savedGeminiKey;
-  if (savedGeminiKey) document.getElementById('geminiStatus').textContent = '✅ 已保存 Gemini Key，4 个 TTS 模型将自动轮换并缓存';
+  const savedKey = localStorage.getItem(GEMINI_KEY_STORAGE) || ''; document.getElementById('geminiKey').value = savedKey;
+  if (savedKey) document.getElementById('geminiStatus').textContent = '✅ 已保存 Gemini Key，4 个 TTS 模型将自动轮换并缓存';
 
-  updateCacheStatus();
-  renderReviewPosChips();
-  renderQuizPosChips();
-  loadNextCard();
+  document.getElementById('rangeStart').value = studySettings.start;
+  document.getElementById('rangeEnd').value = studySettings.end;
+  document.getElementById('dailyNewLimit').value = studySettings.dailyNewLimit;
+  updateCacheStatus(); renderReviewPosChips(); renderQuizPosChips(); loadNextCard();
 </script>
 </body>
 </html>
