@@ -912,9 +912,12 @@
         <button class="secondary-btn" onclick="saveGeminiKey()">保存</button>
       </div>
       <div class="sync-status" id="geminiStatus">当前发音：系统自带语音</div>
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px; gap:8px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px; gap:8px; flex-wrap:wrap;">
         <span class="sync-status" id="cacheStatus" style="margin:0;">本地已缓存：0 个音频</span>
-        <button class="secondary-btn" style="padding:5px 10px; font-size:12px;" onclick="clearAllAudioCache()">清空缓存</button>
+        <div style="display:flex; gap:6px;">
+          <button class="secondary-btn" style="padding:5px 10px; font-size:12px;" onclick="clearFallbackAudioCache()">清兜底缓存</button>
+          <button class="secondary-btn" style="padding:5px 10px; font-size:12px;" onclick="clearAllAudioCache()">清空缓存</button>
+        </div>
       </div>
     </div>
 
@@ -1269,7 +1272,7 @@
     { id: 'custom_3', korean: '물', rom: 'mul', meaning: '水', reading: 'みず', pos: '名词', example: '물 한 잔 주세요.', reps: 0, interval: 0, ease: 2.5, nextReview: 0 }
   ];
 
-  // ===== IndexedDB 永久音频缓存（支持 fallback 次日自动重连 API） =====
+  // ===== IndexedDB 永久音频缓存（支持 fallback 次日自动重连 API + 单独清理） =====
   const AUDIO_DB_NAME = 'hangul_audio_cache_v1';
   const AUDIO_STORE = 'audios';
   let audioDbPromise = null;
@@ -1344,6 +1347,34 @@
       });
       updateCacheStatus();
     } catch {}
+  }
+
+  async function clearFallbackAudioCache() {
+    try {
+      const db = await openAudioDb();
+      const tx = db.transaction(AUDIO_STORE, 'readwrite');
+      const store = tx.objectStore(AUDIO_STORE);
+      let cleared = 0;
+      await new Promise(resolve => {
+        const req = store.openCursor();
+        req.onsuccess = e => {
+          const cursor = e.target.result;
+          if (!cursor) return resolve();
+          const val = cursor.value;
+          if (val && typeof val === 'object' && val.source === 'fallback') {
+            audioCache.delete(cursor.key);
+            cursor.delete();
+            cleared++;
+          }
+          cursor.continue();
+        };
+        req.onerror = () => resolve();
+      });
+      updateCacheStatus();
+      showToast(cleared > 0 ? `已清理 ${cleared} 条兜底记录` : '没有需要清理的兜底记录');
+    } catch {
+      showToast('清理兜底记录失败');
+    }
   }
 
   async function updateCacheStatus() {
@@ -1869,7 +1900,7 @@
     bindFastTap(btn, () => answerQuiz(known));
   });
 
-  // ===== Gemini TTS + 来源显示 + 次日重连 =====
+  // ===== Gemini TTS + 来源显示 + 次日重连 + 60ms 延迟回退 =====
   const audioCache = new Map();
   let currentAudio = null;
 
@@ -1912,34 +1943,37 @@
       return;
     }
     try { window.speechSynthesis.cancel(); } catch {}
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR';
-    const bv = pickBestKoreanVoice();
-    if (bv) u.voice = bv;
     setVoiceIndicator('系统语音', true, false);
     if (reasonText) showToast(reasonText);
 
-    let finished = false;
-    const done = () => {
-      if (finished) return;
-      finished = true;
-      clearTimeout(guard);
-      setVoiceIndicator('系统语音', false, false);
-    };
-    const guard = setTimeout(done, 4500);
-    u.onend = done;
-    u.onerror = () => {
-      clearTimeout(guard);
-      finished = true;
-      setVoiceIndicator('系统语音(异常)', false, false);
-      showToast('系统语音播放失败');
-    };
-    try {
-      window.speechSynthesis.speak(u);
-    } catch {
-      done();
-      showToast('系统语音调用失败');
-    }
+    setTimeout(() => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      const bv = pickBestKoreanVoice();
+      if (bv) u.voice = bv;
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(guard);
+        setVoiceIndicator('系统语音', false, false);
+      };
+      const guard = setTimeout(done, 12000);
+      u.onend = done;
+      u.onerror = () => {
+        clearTimeout(guard);
+        finished = true;
+        setVoiceIndicator('系统语音(无声)', false, false);
+        showToast('系统语音被浏览器拦截或无韩语包');
+      };
+      try {
+        window.speechSynthesis.resume();
+        window.speechSynthesis.speak(u);
+      } catch {
+        done();
+        showToast('系统语音调用失败');
+      }
+    }, 60);
   }
 
   async function speak(text) {
@@ -1976,7 +2010,6 @@
       }
     }
 
-    // 若昨日曾回退为系统语音，今天会自动重新走 API 生成
     const isFallbackToday = cachedRec && cachedRec.source === 'fallback' && cachedRec.date === todayParis;
     if (isFallbackToday) {
       speakFallback(text, '今日额度已用完，仍用系统语音（次日自动重连）');
