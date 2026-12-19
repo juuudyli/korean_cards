@@ -369,7 +369,7 @@
       ruby-position: over;
     }
     .word-meaning rt {
-      font-size: 14px;
+      font-size: clamp(11px, 0.45em, 14px);
       font-weight: 500;
       color: var(--primary);
       letter-spacing: 0.5px;
@@ -1134,6 +1134,17 @@
     return `<ruby>${meaning}<rt>${escapeHtml(reading)}</rt></ruby>`;
   }
 
+  function setMeaningWithFit(elId, w) {
+    const el = document.getElementById(elId);
+    el.innerHTML = renderMeaningHTML(w);
+    const len = (w.meaning || '').length;
+    if (len <= 7) el.style.fontSize = '32px';
+    else if (len <= 9) el.style.fontSize = '26px';
+    else if (len <= 12) el.style.fontSize = '21px';
+    else if (len <= 16) el.style.fontSize = '19px';
+    else el.style.fontSize = '17px';
+  }
+
   function renderMeaningInlineText(w) {
     const m = w.meaning || '';
     const r = (w.reading || '').trim();
@@ -1689,7 +1700,7 @@
     document.getElementById('qFrontWord').textContent = currentQuizWord.korean;
     document.getElementById('qBackWord').textContent = currentQuizWord.korean;
     document.getElementById('qBackRom').textContent = currentQuizWord.rom || '';
-    document.getElementById('qBackMeaning').innerHTML = renderMeaningHTML(currentQuizWord);
+    setMeaningWithFit('qBackMeaning', currentQuizWord);
     const exEl = document.getElementById('qBackExample');
     const exText = (currentQuizWord.example || '').trim();
     if (exText) { exEl.textContent = exText; exEl.style.display = 'block'; }
@@ -1802,7 +1813,7 @@
     document.getElementById('frontWord').textContent = currentWord.korean;
     document.getElementById('backWord').textContent = currentWord.korean;
     document.getElementById('backRom').textContent = currentWord.rom || '';
-    document.getElementById('backMeaning').innerHTML = renderMeaningHTML(currentWord);
+    setMeaningWithFit('backMeaning', currentWord);
     const exEl = document.getElementById('backExample');
     const exText = (currentWord.example || '').trim();
     if (exText) { exEl.textContent = exText; exEl.style.display = 'block'; }
