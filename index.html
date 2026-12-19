@@ -35,6 +35,15 @@
       --nav-bg: rgba(30, 41, 59, 0.88);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    button, .pos-chip, .icon-btn, .rate-btn {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    button:active, .pos-chip:active, .icon-btn:active, .rate-btn:active {
+      transform: scale(0.92);
+      opacity: 0.9;
+    }
     body {
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Apple SD Gothic Neo", "Hiragino Sans", sans-serif;
       background: var(--bg); color: var(--text);
@@ -50,9 +59,34 @@
     .icon-btn {
       background: none; border: 1px solid var(--border); color: var(--text);
       border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.1s ease;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
     .spinning { display: inline-block; animation: spin 0.6s linear infinite; }
+
+    /* 顶部轻提示 Toast */
+    .toast {
+      position: fixed;
+      top: calc(64px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
 
     main {
       flex: 1; padding: 16px; max-width: 520px; width: 100%; margin: 0 auto;
@@ -74,7 +108,7 @@
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.12s ease;
     }
     .pos-chip.active {
       background: var(--primary);
@@ -94,6 +128,7 @@
     .quiz-config button {
       padding: 7px 12px; font-size: 13px; font-weight: 600;
       border-radius: 10px; border: none; background: var(--primary); color: #fff; cursor: pointer;
+      transition: transform 0.1s ease;
     }
 
     /* 3D 手势卡片 */
@@ -102,6 +137,12 @@
       perspective: 1000px; width: 100%; height: 340px; margin: 8px 0 18px;
       touch-action: none; user-select: none; -webkit-user-select: none;
     }
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-scene.enter { animation: cardEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
     .card-inner {
       position: relative; width: 100%; height: 100%;
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -137,10 +178,13 @@
     /* 记忆曲线按钮 */
     .rate-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .rate-btn {
-      border: none; border-radius: 12px; padding: 12px 4px; color: #fff;
-      font-weight: 600; font-size: 14px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      border: none; border-radius: 12px; padding: 14px 4px; color: #fff;
+      font-weight: 600; font-size: 14px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      transition: transform 0.1s ease, opacity 0.1s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
     }
-    .rate-btn span { font-size: 11px; opacity: 0.9; font-weight: 400; }
+    .rate-btn span { font-size: 11px; opacity: 0.92; font-weight: 400; }
     .btn-again { background: var(--danger); }
     .btn-hard { background: var(--warn); }
     .btn-good { background: var(--ok); }
@@ -151,6 +195,8 @@
     .quiz-actions button {
       border: none; border-radius: 14px; padding: 14px 10px; color: #fff;
       font-weight: 700; font-size: 16px; cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.1s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
     }
     .btn-miss { background: var(--danger); }
     .btn-know { background: var(--ok); }
@@ -179,10 +225,12 @@
     .primary-btn {
       width: 100%; padding: 12px; border: none; border-radius: 12px;
       background: var(--primary); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 14px;
+      transition: transform 0.1s ease;
     }
     .secondary-btn {
       padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px;
       background: var(--bg); color: var(--text); font-size: 13px; cursor: pointer;
+      transition: transform 0.1s ease;
     }
     .filter-row {
       display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; margin-bottom: 10px;
@@ -256,7 +304,7 @@
       gap: 3px;
       cursor: pointer;
       padding: 8px 4px;
-      transition: all 0.2s ease;
+      transition: all 0.15s ease;
     }
     nav button .nav-icon { font-size: 18px; line-height: 1; }
     nav button.active {
@@ -268,6 +316,8 @@
   </style>
 </head>
 <body>
+
+<div class="toast" id="toast"></div>
 
 <header>
   <h1>🇰🇷 韩语记忆卡</h1>
@@ -539,8 +589,39 @@
     return new Date().toLocaleTimeString('zh-CN', { timeZone: TIME_ZONE, hour12: false });
   }
 
-  function getParisDateStr() {
-    return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(new Date());
+  function getParisDateStr(dateObj = new Date()) {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(dateObj);
+  }
+
+  // 计算「巴黎时间自然日」往后 N 天的凌晨 0 点时间戳
+  function getNextParisDayStart(daysToAdd) {
+    const todayStr = getParisDateStr(new Date()); // e.g. "2026-12-19"
+    const [y, m, d] = todayStr.split('-').map(Number);
+    // 用 UTC 作为基准加上天数，然后取该日巴黎时间 00:00 的近似时间戳
+    const targetUtc = new Date(Date.UTC(y, m - 1, d + daysToAdd, 12, 0, 0));
+    const parisHour = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, hour: '2-digit', hour12: false }).format(targetUtc), 10);
+    // 回到该自然日的 00:00:00
+    targetUtc.setUTCHours(targetUtc.getUTCHours() - parisHour, 0, 0, 0);
+    return targetUtc.getTime();
+  }
+
+  // 轻提示 Toast
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1400);
+  }
+
+  function triggerCardEnter(sceneId) {
+    const el = document.getElementById(sceneId);
+    if (!el) return;
+    el.classList.remove('enter');
+    void el.offsetWidth; // 强制重绘以重新播放动画
+    el.classList.add('enter');
   }
 
   const DEFAULT_WORDS = [
@@ -641,7 +722,7 @@
       });
     } catch {}
     updateCacheStatus();
-    alert('已清空全部本地语音缓存！');
+    showToast('已清空全部语音缓存');
   }
 
   // ===== 兼容 iPhone 桌面图标模式的强制刷新 =====
@@ -726,22 +807,22 @@
     return true;
   }
 
-  // ===== 熟练度与间隔计算 =====
+  // ===== 熟练度与间隔计算（按巴黎时间自然日） =====
   function calcNextInterval(w, q) {
     const reps = w.reps || 0, iv = w.interval || 0, ease = w.ease || 2.5;
-    if (q === 0) return { reps: 0, interval: 0, nextMs: 60000, label: '1分钟' };
+    if (q === 0) return { reps: 0, interval: 0, nextReview: Date.now() + 60000, label: '1分钟' };
     if (q === 1) {
       const nextIv = Math.max(iv + 1, Math.round((iv || 1) * 1.2));
-      return { reps, interval: nextIv, nextMs: nextIv * 86400000, label: `${nextIv}天` };
+      return { reps, interval: nextIv, nextReview: getNextParisDayStart(nextIv), label: nextIv === 1 ? '明天' : `${nextIv}天后` };
     }
     if (q === 2) {
       const nextReps = reps + 1;
       const nextIv = nextReps === 1 ? 3 : nextReps === 2 ? 7 : Math.round((iv || 3) * ease);
-      return { reps: nextReps, interval: nextIv, nextMs: nextIv * 86400000, label: `${nextIv}天` };
+      return { reps: nextReps, interval: nextIv, nextReview: getNextParisDayStart(nextIv), label: `${nextIv}天后` };
     }
     const nextReps = reps + 1;
     const nextIv = Math.max(7, Math.round((iv || 4) * ease * 1.3));
-    return { reps: nextReps, interval: nextIv, nextMs: nextIv * 86400000, label: `${nextIv}天` };
+    return { reps: nextReps, interval: nextIv, nextReview: getNextParisDayStart(nextIv), label: `${nextIv}天后` };
   }
 
   function getMasteryScore(w) { return (w.interval || 0) * 10 + (w.reps || 0); }
@@ -783,7 +864,7 @@
     container.innerHTML = html;
   }
 
-  // ===== 科学抽背页逻辑（定量分组 + 优先不熟 + 会/不会 + 错词重测） =====
+  // ===== 科学抽背页逻辑 =====
   let selectedQuizPos = JSON.parse(localStorage.getItem(QUIZ_POS_KEY) || 'null') || [...POS_LIST];
   let quizDeck = [];
   let quizIndex = 0;
@@ -838,7 +919,6 @@
       const size = parseInt(document.getElementById('quizSize').value, 10) || 0;
 
       if (mode === 'weak_first') {
-        // 先打乱同分项，再按熟练度从低到高排序，取前 size 个后再打乱
         const shuffled = shuffleArray(filtered);
         shuffled.sort((a, b) => getMasteryScore(a) - getMasteryScore(b));
         pool = shuffleArray(size > 0 ? shuffled.slice(0, size) : shuffled);
@@ -865,8 +945,10 @@
     if (!currentQuizWord) return;
     if (known) {
       quizKnowCount++;
+      showToast('✅ 会了');
     } else {
       quizMissedWords.push(currentQuizWord);
+      showToast('❌ 不会，已记入本组错词');
     }
     quizIndex++;
     if (quizIndex >= quizDeck.length) {
@@ -946,6 +1028,8 @@
     const exText = (currentQuizWord.example || '').trim();
     if (exText) { exEl.textContent = exText; exEl.style.display = 'block'; }
     else { exEl.textContent = ''; exEl.style.display = 'none'; }
+
+    triggerCardEnter('quizScene');
   }
 
   function flipQuizCard(forceState) {
@@ -1025,6 +1109,8 @@
     const exampleText = (currentWord.example || '').trim();
     if (exampleText) { exampleEl.textContent = exampleText; exampleEl.style.display = 'block'; }
     else { exampleEl.textContent = ''; exampleEl.style.display = 'none'; }
+
+    triggerCardEnter('cardScene');
   }
 
   function flipCard(forceState) {
@@ -1046,6 +1132,7 @@
     document.getElementById('geminiStatus').textContent = key
       ? '✅ 已保存 Gemini Key，4 个 TTS 模型将自动轮换并缓存'
       : '当前发音：系统自带语音';
+    showToast(key ? '已保存 Gemini Key' : '已切换为系统语音');
   }
 
   function setSoundState(state) {
@@ -1194,13 +1281,15 @@
   bindCardGestures('cardScene', 'flashcard', () => currentWord, () => isFlipped, flipCard);
   bindCardGestures('quizScene', 'quizCard', () => currentQuizWord, () => isQuizFlipped, flipQuizCard);
 
+  const RATE_NAMES = ['忘记', '模糊', '记得', '轻松'];
   function rateWord(q) {
     if (!currentWord) return;
     const res = calcNextInterval(currentWord, q);
     currentWord.reps = res.reps;
     currentWord.interval = res.interval;
-    currentWord.nextReview = Date.now() + res.nextMs;
+    currentWord.nextReview = res.nextReview;
     saveLocal();
+    showToast(`${RATE_NAMES[q]} · ${res.label}复习`);
     loadNextCard();
   }
 
@@ -1219,7 +1308,7 @@
     document.getElementById('inRom').value = '';
     document.getElementById('inMeaning').value = '';
     document.getElementById('inExample').value = '';
-    alert('已添加到词库！');
+    showToast(`已录入「${korean}」`);
   }
 
   function openEditModal(id) {
@@ -1254,6 +1343,7 @@
       }
       words[idx] = { ...words[idx], korean, rom, meaning, pos, example };
       saveLocal(); renderList(); closeEditModal();
+      showToast('已保存修改');
     }
   }
 
@@ -1267,6 +1357,7 @@
     quizMissedWords = quizMissedWords.filter(w => w.id !== id);
     saveLocal();
     renderList();
+    showToast(`已删除「${target.korean}」`);
   }
 
   function renderList() {
@@ -1371,7 +1462,7 @@
       const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(words) });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       document.getElementById('syncStatus').textContent = `✅ 上次同步（巴黎时间）：${getParisTimeStr()}`;
-      if (!silent) alert('已成功上传到云端！');
+      if (!silent) showToast('已成功上传到云端');
     } catch (err) {
       document.getElementById('syncStatus').textContent = '❌ 同步失败：' + err.message;
       if (!silent) alert('上传失败，请检查地址和数据库权限。');
@@ -1389,7 +1480,7 @@
         words = data; localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
         updateStats(); renderList();
         document.getElementById('syncStatus').textContent = `✅ 已从云端拉取 ${words.length} 个单词`;
-        alert(`拉取成功！共同步 ${words.length} 个单词。`);
+        showToast(`拉取成功（${words.length} 词）`);
       } else alert('云端暂无数据。');
     } catch (err) { alert('拉取失败：' + err.message); }
   }
