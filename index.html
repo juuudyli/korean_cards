@@ -113,6 +113,65 @@
     .miss-list { text-align: left; margin-top: 14px; max-height: 220px; overflow-y: auto; border-top: 1px solid var(--border); padding-top: 8px; }
     .miss-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px; }
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+
+    /* 折叠设置卡片 */
+    details.settings-fold {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    details.settings-fold summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    details.settings-fold summary::-webkit-details-marker { display: none; }
+    .fold-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .fold-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .fold-badge {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 160px;
+    }
+    .fold-arrow {
+      font-size: 11px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+      display: inline-block;
+    }
+    details.settings-fold[open] .fold-arrow { transform: rotate(90deg); }
+    .fold-body {
+      padding: 4px 14px 14px;
+      border-top: 1px solid var(--border);
+    }
+
     label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
     input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; outline: none; }
     .dup-hint { display: none; margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: #fef3c7; color: #92400e; font-size: 12px; align-items: center; justify-content: space-between; gap: 8px; }
@@ -125,6 +184,7 @@
     .filter-row { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 6px; margin-bottom: 10px; }
     .filter-row select { padding: 7px 8px; font-size: 12px; }
     .word-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .word-item:last-child { border-bottom: none; }
     .word-item-kr { font-size: 17px; font-weight: 700; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .word-item-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
     .mastery-tag { font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
@@ -277,54 +337,71 @@
     </div>
   </section>
 
-  <!-- 4. 词库与同步页 -->
+  <!-- 4. 词库与同步页（已折叠设置） -->
   <section id="tab-list" class="tab-pane">
-    <div class="panel">
-      <h3 style="margin-top:0;">云端备份与 Firebase 登录</h3>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="secondary-btn" onclick="exportJSON()">📤 导出 JSON</button>
-        <button class="secondary-btn" onclick="document.getElementById('importFile').click()">📥 导入 JSON</button>
-        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
-      </div>
+    <details class="settings-fold">
+      <summary>
+        <span class="fold-title">☁️ 云端同步与登录</span>
+        <span class="fold-right">
+          <span class="fold-badge" id="syncBadge">未登录</span>
+          <span class="fold-arrow">▶</span>
+        </span>
+      </summary>
+      <div class="fold-body">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <button class="secondary-btn" onclick="exportJSON()">📤 导出 JSON</button>
+          <button class="secondary-btn" onclick="document.getElementById('importFile').click()">📥 导入 JSON</button>
+          <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
+        </div>
 
-      <label>Firebase 数据库根地址（不要带 /words.json）</label>
-      <div style="display:flex; gap:6px;">
-        <input type="text" id="cloudUrl" placeholder="https://你的项目.firebasedatabase.app" />
-        <button class="secondary-btn" onclick="saveCloudConfig()">保存</button>
-      </div>
-
-      <label>Firebase Web API Key（仅存本地）</label>
-      <input type="password" id="firebaseApiKey" placeholder="AIza..." />
-
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
-        <input type="email" id="firebaseEmail" placeholder="账号邮箱" />
-        <input type="password" id="firebasePassword" placeholder="密码" />
-      </div>
-
-      <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
-        <button class="secondary-btn" onclick="loginFirebase()">🔑 登录</button>
-        <button class="secondary-btn" onclick="logoutFirebase()">退出</button>
-        <button class="secondary-btn" onclick="pushToCloud()">⬆️ 上传</button>
-        <button class="secondary-btn" onclick="pullFromCloud()">⬇️ 拉取</button>
-      </div>
-      <div class="sync-status" id="syncStatus">当前状态：未登录（仅本地存储）</div>
-
-      <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
-
-      <h3 style="margin:0 0 6px;">Gemini 语音设置（仅存本地）</h3>
-      <div style="display:flex; gap:6px;">
-        <input type="password" id="geminiKey" placeholder="AIza..." />
-        <button class="secondary-btn" onclick="saveGeminiKey()">保存</button>
-      </div>
-      <div class="sync-status" id="geminiStatus">当前发音：未配置 Gemini Key</div>
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px; gap:8px; flex-wrap:wrap;">
-        <span class="sync-status" id="cacheStatus" style="margin:0;">本地已缓存：0 个音频</span>
+        <label>Firebase 数据库根地址（不要带 /words.json）</label>
         <div style="display:flex; gap:6px;">
-          <button class="secondary-btn" style="padding:5px 10px; font-size:12px;" onclick="clearTtsQuotaExhausted()">重置额度标识</button>
-          <button class="secondary-btn" style="padding:5px 10px; font-size:12px;" onclick="clearAllAudioCache()">清空缓存</button>
+          <input type="text" id="cloudUrl" placeholder="https://你的项目.firebasedatabase.app" />
+          <button class="secondary-btn" onclick="saveCloudConfig()">保存</button>
+        </div>
+
+        <label>Firebase Web API Key（仅存本地）</label>
+        <input type="password" id="firebaseApiKey" placeholder="AIza..." />
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
+          <input type="email" id="firebaseEmail" placeholder="账号邮箱" />
+          <input type="password" id="firebasePassword" placeholder="密码" />
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+          <button class="secondary-btn" onclick="loginFirebase()">🔑 登录</button>
+          <button class="secondary-btn" onclick="logoutFirebase()">退出</button>
+          <button class="secondary-btn" onclick="pushToCloud()">⬆️ 上传</button>
+          <button class="secondary-btn" onclick="pullFromCloud()">⬇️ 拉取</button>
+        </div>
+        <div class="sync-status" id="syncStatus">当前状态：未登录（仅本地存储）</div>
+      </div>
+    </details>
+
+    <details class="settings-fold">
+      <summary>
+        <span class="fold-title">🔊 Gemini 语音设置</span>
+        <span class="fold-right">
+          <span class="fold-badge" id="geminiBadge">未配置</span>
+          <span class="fold-arrow">▶</span>
+        </span>
+      </summary>
+      <div class="fold-body">
+        <label>Gemini API Key（仅存本地）</label>
+        <div style="display:flex; gap:6px;">
+          <input type="password" id="geminiKey" placeholder="AIza..." />
+          <button class="secondary-btn" onclick="saveGeminiKey()">保存</button>
+        </div>
+        <div class="sync-status" id="geminiStatus">当前发音：未配置 Gemini Key</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px; gap:8px; flex-wrap:wrap;">
+          <span class="sync-status" id="cacheStatus" style="margin:0;">本地已缓存：0 个音频</span>
+          <div style="display:flex; gap:6px;">
+            <button class="secondary-btn" style="padding:5px 10px; font-size:12px;" onclick="clearTtsQuotaExhausted()">重置额度标识</button>
+            <button class="secondary-btn" style="padding:5px 10px; font-size:12px;" onclick="clearAllAudioCache()">清空缓存</button>
+          </div>
         </div>
       </div>
-    </div>
+    </details>
 
     <div class="panel">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
@@ -789,9 +866,11 @@
   function markTtsQuotaExhaustedToday() { localStorage.setItem(TTS_QUOTA_KEY, getParisDateStr()); updateGeminiQuotaUI(); }
   function clearTtsQuotaExhausted() { localStorage.removeItem(TTS_QUOTA_KEY); updateGeminiQuotaUI(); showToast('已重置今日额度标识'); }
   function updateGeminiQuotaUI() {
-    const el = document.getElementById('geminiStatus'); if (!el) return;
+    const el = document.getElementById('geminiStatus');
+    const badge = document.getElementById('geminiBadge');
     const key = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
-    el.textContent = !key ? '当前发音：未配置 Gemini Key' : isTtsQuotaExhaustedToday() ? `⚠️ 今日额度已用完（${getParisDateStr()}，次日自动恢复）` : '✅ 已保存 Gemini Key（已缓存直接播，未缓存调 API）';
+    if (el) el.textContent = !key ? '当前发音：未配置 Gemini Key' : isTtsQuotaExhaustedToday() ? `⚠️ 今日额度已用完（${getParisDateStr()}，次日自动恢复）` : '✅ 已保存 Gemini Key（已缓存直接播，未缓存调 API）';
+    if (badge) badge.textContent = !key ? '未配置' : isTtsQuotaExhaustedToday() ? '今日已满' : '已就绪';
   }
   function saveGeminiKey() { localStorage.setItem(GEMINI_KEY_STORAGE, document.getElementById('geminiKey').value.trim()); updateGeminiQuotaUI(); showToast('已保存 Gemini Key'); }
   function setVoiceIndicator(label, active = false, loading = false) {
@@ -926,8 +1005,9 @@
     updateSyncStatusUI(); showToast('已保存 Firebase 配置');
   }
   function updateSyncStatusUI() {
-    const s = getSavedAuthSession(), el = document.getElementById('syncStatus'); if (!el) return;
-    el.textContent = s ? `✅ 已登录：${s.email}` : '当前状态：未登录（仅本地存储）';
+    const s = getSavedAuthSession(), el = document.getElementById('syncStatus'), badge = document.getElementById('syncBadge');
+    if (el) el.textContent = s ? `✅ 已登录：${s.email}` : '当前状态：未登录（仅本地存储）';
+    if (badge) badge.textContent = s ? '已登录' : '未登录';
   }
   async function loginFirebase() {
     const apiKey = document.getElementById('firebaseApiKey').value.trim() || localStorage.getItem(FIREBASE_API_KEY_STORAGE) || '';
